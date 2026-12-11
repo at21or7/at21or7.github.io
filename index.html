@@ -1,12 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>運転免許の学科試験対策｜無料○×模擬テスト200問・危険予測イラスト問題｜村上中央自動車学校</title>
-<meta name="description" content="村上中央自動車学校の無料学科試験対策。おすすめ問題①・②、二輪車問題、標識・標示問題の合計200問と、危険予測イラスト問題25場面・75設問を○×形式で練習できます。採点・解説付きで学科試験対策に活用できます。">
+<title>学科試験対策アプリ｜無料○×問題275問・ランダム模擬試験｜村上中央自動車学校</title>
+<meta name="description" content="村上中央自動車学校の無料学科試験対策アプリ。おすすめ問題、二輪車問題、標識・標示問題、危険予測イラスト問題の全275問を収録。ランダム模擬試験では50問を出題します。採点・解説付きで学科試験対策に活用できます。">
 <meta name="robots" content="index,follow">
 
 <!-- Google アナリティクス（GA4） -->
@@ -26,7 +25,6 @@ function trackQuizSelect(quizType, destination){
     window.location.assign(destination);
   }
 
-  // GA4の応答がない場合もページ移動する
   setTimeout(go, 800);
 
   if(typeof gtag === 'function'){
@@ -125,6 +123,7 @@ h1{
 
 .recommend{background:#ff8700}
 .normal{background:#004b82}
+.random{background:#16804a}
 
 .menu-inner{
   display:flex;
@@ -147,6 +146,7 @@ h1{
 }
 
 .recommend .icon{color:#ff8700}
+.random .icon{color:#16804a}
 
 .menu-title{
   font-size:30px;
@@ -219,7 +219,7 @@ h1{
     <div class="logo-area">
       <img src="logo.png" alt="村上中央自動車学校ロゴ">
       <h1>村上中央自動車学校</h1>
-      <p class="subtitle">学科テスト問題アプリ</p>
+      <p class="subtitle">学科試験対策アプリ</p>
     </div>
 
     <div class="info">
@@ -279,7 +279,7 @@ h1{
       </div>
     </a>
 
-    <!-- 危険予測イラスト問題：新規追加 -->
+    <!-- 危険予測イラスト問題 -->
     <a class="menu normal"
        href="https://at21or7.github.io/traffic-quiz-5/"
        data-quiz-type="hazard_prediction">
@@ -288,6 +288,19 @@ h1{
         <div>
           <div class="menu-title">危険予測イラスト問題</div>
           <div class="menu-desc">イラストで学ぶ危険予測25場面・75設問</div>
+        </div>
+      </div>
+    </a>
+
+    <!-- ランダム模擬試験 -->
+    <a class="menu random"
+       href="https://at21or7.github.io/traffic-quiz-6/"
+       data-quiz-type="random">
+      <div class="menu-inner">
+        <div class="icon">↻</div>
+        <div>
+          <div class="menu-title">ランダム模擬試験</div>
+          <div class="menu-desc">全275問からランダムに50問出題</div>
         </div>
       </div>
     </a>
