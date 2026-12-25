@@ -14,7 +14,7 @@ const SVG={
 function el(tag,text,cls,parent){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=text;if(parent)parent.append(n);return n}
 function btn(text,fn,cls,parent){const b=el('button',text,cls,parent);b.type='button';b.addEventListener('click',fn);return b}
 function icon(name,cls,parent){const s=el('span',null,cls,parent);s.innerHTML=SVG[name];s.setAttribute('aria-hidden','true');return s}
-function clear(screen,scroll=true){state.screen=screen;app.replaceChildren();document.querySelector('.answer-dock')?.remove();document.body.classList.toggle('quiz-open',screen==='quiz');if(scroll)window.scrollTo(0,0);}
+function clear(screen,scroll=true){state.screen=screen;app.replaceChildren();document.querySelector('.answer-dock')?.remove();document.body.classList.toggle('quiz-open',screen==='quiz');if(scroll){app.scrollTop=0;window.scrollTo(0,0);}}
 function announce(title){document.title=title+'｜村上中央自動車学校';}
 function analyticsInit(){if(!ANALYTICS_ACTIVE)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};const scr=document.createElement('script');scr.async=true;scr.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.append(scr);window.gtag('js',new Date());window.gtag('config',GA_ID);}
 function track(name,params){if(ANALYTICS_ACTIVE&&typeof window.gtag==='function')window.gtag('event',name,params);}
@@ -28,7 +28,7 @@ function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!c
  ['hazard_prediction','危険予測イラスト','25場面・75問','hazard']];
  for(const [type,name,desc,symbol] of practice){const b=btn(null,()=>open(type),'study-card'+(type==='hazard_prediction'?' study-hazard':''),grid);b.dataset.quizType=type;icon(symbol,'icon-wrap '+symbol,b);const label=el('span',null,'label',b);el('span',name,'card-name',label);el('span',desc,'card-desc',label);el('span','›','card-arrow',b).setAttribute('aria-hidden','true');}
  const exam=el('section',null,'exam-section',app);el('h2','模擬試験','section-title',exam);const exams=el('div',null,'exam-grid',exam);
- for(const [type,label,n,min,pass] of [['karimen','仮免模擬試験',50,30,45],['honmen','本免模擬試験',105,50,90]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}}
+ for(const [type,label,n,min,pass,max] of [['karimen','仮免模擬試験',50,30,45,50],['honmen','本免模擬試験',105,50,90,100]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);el('span','›','exam-arrow',t).setAttribute('aria-hidden','true');const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,' / '+max+'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}}
 
 }
 function open(type){state.type=type;state.finished=true;stopTimer();clear('setup');const cfg=Engine.TYPES[type];announce(cfg.label);track('quiz_select',{quiz_type:type});
@@ -36,7 +36,7 @@ function open(type){state.type=type;state.finished=true;stopTimer();clear('setup
  const panel=el('section',null,'panel setup',app);el('h1',cfg.label,null,panel);
  let desc=type==='honmen'?'本番形式の問題をランダムに出題します。':type==='karimen'?'仮免学科試験の本番形式で練習します。':type==='hazard_prediction'?'イラストごとに3問の○×問題を解きます。':'ランダムに問題を出題します。';
  el('p',desc,'lead',panel);
- const stats=el('div',null,'setup-stats',panel);const max=type==='honmen'?100:type==='hazard_prediction'?50:50;let st=[['設問数',cfg.count+'問'],[cfg.minutes?'制限時間':'満点',cfg.minutes?cfg.minutes+'分':max+'点'],[cfg.pass===null?'場面数':'合格点',cfg.pass===null?'25場面':cfg.pass+'点']];for(const [l,v] of st){const s=el('div',null,'setup-stat',stats);el('small',l,null,s);el('strong',v,null,s);}
+ const stats=el('div',null,'setup-stats',panel);const max=type==='honmen'?100:type==='hazard_prediction'?50:50;let st=[['設問数',cfg.count+'問'],[cfg.minutes?'制限時間':'満点',cfg.minutes?cfg.minutes+'分':max+'点'],[cfg.pass===null?'場面数':'合格点',cfg.pass===null?'25場面':cfg.pass+(cfg.minutes?' / '+max:'')+'点']];for(const [l,v] of st){const s=el('div',null,'setup-stat',stats);el('small',l,null,s);el('strong',v,null,s);}
  if(type==='honmen'){
   el('p','文章・標識標示90問 × 1点 ＋ 危険予測5場面 × 2点（各場面3問すべて正解で2点）＝100点満点。','',panel);
   el('p','本免700問の問題プールから、文章・標識標示90問を毎回ランダムに抽選します。','notice',panel);
@@ -71,7 +71,7 @@ function selectAnswer(val,q){
 }
 function jump(pos){if(pos<0||pos>=state.round.length)return;state.pos=pos;renderQuestion();}
 function renderQuestion(scroll=true){
- clear('quiz',scroll);const q=state.round[state.pos],cfg=Engine.TYPES[state.type],learn=state.mode==='study'||state.retry,answered=state.answers.size;
+ const previousScroll=scroll?0:app.scrollTop;clear('quiz',scroll);const q=state.round[state.pos],cfg=Engine.TYPES[state.type],learn=state.mode==='study'||state.retry,answered=state.answers.size;
  const v=el('div',null,'view-top',app);el('span',cfg.label,'view-label',v);btn('終了・メニューに戻る',()=>home(),'back-btn',v);
  const p=el('section',null,'panel question-panel',app);const meta=el('div',null,'quiz-meta',p);el('strong',state.retry?'誤答再テスト':learn?'学習モード':'テストモード',null,meta);if(state.deadline){const tm=el('span','残り --:--','time',meta);tm.id='timer';}
  const pw=el('div',null,'progress-wrap',p),progress=el('progress',null,null,pw);progress.max=state.round.length;progress.value=answered;progress.setAttribute('aria-label','回答済み');el('span',answered+' / '+state.round.length+' 回答済み',null,pw);
@@ -88,8 +88,8 @@ function renderQuestion(scroll=true){
  const next=btn(state.pos===state.round.length-1?'結果を見る':'次の問題 ›',()=>state.pos===state.round.length-1?finish(false):jump(state.pos+1),'nav-btn',nav);next.dataset.action='next';
  if(state.pos===state.round.length-1||answered===state.round.length){const f=btn('採点する',()=>finish(false),'primary full',p);f.dataset.action='finish';f.style.marginTop='16px';}
  const dock=el('div',null,'answer-dock',document.body);const inner=el('div',null,'dock-inner',dock);
- for(const val of [true,false]){const b=btn(null,()=>selectAnswer(val,q),'answer-btn',inner);b.dataset.answer=val?'true':'false';b.append(document.createTextNode(val?'○':'×'));el('span',val?'正しい':'誤り',null,b);b.setAttribute('aria-label',val?'○：正しい':'×：誤り');if(state.answers.get(q.id)===val){b.classList.add('selected');if(learn)b.classList.add(val===q.a?'good':'bad');}choiceButtons.push(b)}
- const back=el('div',null,'dock-home',dock);btn('問題メニューに戻る',()=>home(),null,back);refresh();updateTimer();
+ for(const val of [true,false]){const b=btn(null,()=>selectAnswer(val,q),'answer-btn',inner);b.dataset.answer=val?'true':'false';b.append(document.createTextNode(val?'○':'×'));el('span',val?'正しい':'誤り',null,b);b.setAttribute('aria-label',val?'○：正しい':'×：誤り');b.setAttribute('aria-pressed',String(state.answers.get(q.id)===val));if(state.answers.get(q.id)===val){b.classList.add('selected');if(learn)b.classList.add(val===q.a?'good':'bad');}choiceButtons.push(b)}
+ refresh();updateTimer();if(!scroll)app.scrollTop=previousScroll;
 }
 function finish(timedOut=false){
  if(state.finished)return;
