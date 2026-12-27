@@ -1,6 +1,7 @@
 'use strict';
 (function(){
-const app=document.getElementById('app'),data=window.QUIZ_DATA,Engine=window.QuizEngine;
+const app=document.getElementById('app'),data=window.QUIZ_DATA,Engine=window.QuizEngine,History=window.StudyHistory;
+let historyRoundId=null;
 const state={screen:'home',type:null,mode:'exam',round:[],answers:new Map(),pos:0,retry:false,finished:true,deadline:0,timer:null,submitted:false,failedImages:new Set(),feedback:false};
 const ANALYTICS_ACTIVE=true;
 const GA_ID='G-SXPTJ0D324';
@@ -20,17 +21,19 @@ function analyticsInit(){if(!ANALYTICS_ACTIVE)return;window.dataLayer=window.dat
 function track(name,params){if(ANALYTICS_ACTIVE&&typeof window.gtag==='function')window.gtag('event',name,params);}
 function stopTimer(){clearInterval(state.timer);state.timer=null;}
 function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!confirm('現在の試験を終了して問題メニューに戻りますか？回答は保存されません。'))return;stopTimer();state.finished=true;clear('home');announce('学科試験対策アプリ');const h=el('div',null,'home-head',app);const copy=el('div',null,null,h);el('h1','学科試験対策アプリ',null,copy);el('p','村上中央自動車学校',null,copy);
+ if(History)History.appendHome(app,showHistory);
  const title=el('h2','分野別学習','section-title',app),grid=el('div',null,'study-grid',app);
  const practice=[
  ['recommended','間違いやすい問題','ランダム50問','wrong'],
  ['motorcycle','二輪車問題','50問','bike'],
- ['signs_markings','標識・標示','50問','sign'],
+ ['signs_markings','標識・標示','ランダム50問','sign'],
  ['hazard_prediction','危険予測イラスト','25場面・75問','hazard']];
  for(const [type,name,desc,symbol] of practice){const b=btn(null,()=>open(type),'study-card'+(type==='hazard_prediction'?' study-hazard':''),grid);b.dataset.quizType=type;icon(symbol,'icon-wrap '+symbol,b);const label=el('span',null,'label',b);el('span',name,'card-name',label);el('span',desc,'card-desc',label);el('span','›','card-arrow',b).setAttribute('aria-hidden','true');}
  const exam=el('section',null,'exam-section',app);el('h2','模擬試験','section-title',exam);const exams=el('div',null,'exam-grid',exam);
  for(const [type,label,n,min,pass,max] of [['karimen','仮免模擬試験',50,30,45,50],['honmen','本免模擬試験',105,50,90,100]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);el('span','›','exam-arrow',t).setAttribute('aria-hidden','true');const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,' / '+max+'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}}
 
 }
+function showHistory(){if(!History)return;stopTimer();state.finished=true;clear('history');announce('マイ学習記録');History.render(app,{onHome:()=>home(true),data,engine:Engine});}
 function open(type){state.type=type;state.finished=true;stopTimer();clear('setup');const cfg=Engine.TYPES[type];announce(cfg.label);track('quiz_select',{quiz_type:type});
  const v=el('div',null,'view-top',app);btn('‹ 問題メニュー',()=>home(true),'back-btn',v);el('span',type==='karimen'||type==='honmen'?'模擬試験':'分野別学習','view-label',v);
  const panel=el('section',null,'panel setup',app);el('h1',cfg.label,null,panel);
@@ -41,12 +44,14 @@ function open(type){state.type=type;state.finished=true;stopTimer();clear('setup
   el('p','文章・標識標示90問 × 1点 ＋ 危険予測5場面 × 2点（各場面3問すべて正解で2点）＝100点満点。','',panel);
   el('p','本免700問の問題プールから、文章・標識標示90問を毎回ランダムに抽選します。','notice',panel);
  }else if(type==='recommended'){el('p','100問の問題プールから毎回50問を抽選します。','notice',panel);}
+ else if(type==='signs_markings'){el('p',Engine.pool(data,type).filter(q=>q.enabled===true).length+'問の問題プールから毎回50問を抽選します。','notice',panel);}
  else if(type==='hazard_prediction'){el('p','1場面の3問を全て正解すると2点、1問でも間違えると0点です。',null,panel);}
  const b=btn(cfg.minutes?'模擬試験を開始（'+cfg.minutes+'分）':'テストを開始',()=>start(type,'exam'),'primary full'+(type==='honmen'?' green':''),panel);b.dataset.action='start-exam';const s=btn('学習モードを開始（解答ごとに解説）',()=>start(type,'study'),'secondary full',panel);s.style.marginTop='10px';s.dataset.action='start-study';
 }
 function start(type,mode,subset=null){
  stopTimer();
  try{state.round=subset||Engine.round(data,type);}catch(e){alert(e.message);return}
+ historyRoundId=History?History.id():null;
  state.type=type;state.mode=mode;state.retry=!!subset;state.answers=new Map();state.pos=0;state.finished=false;state.submitted=false;state.failedImages=new Set();state.feedback=false;
  const min=Engine.TYPES[type].minutes;state.deadline=!state.retry&&mode==='exam'&&min?Date.now()+min*60000:0;
  renderQuestion();if(state.deadline){state.timer=setInterval(updateTimer,250);updateTimer();}
@@ -113,6 +118,10 @@ function finish(timedOut=false){
  if(remain)el('p','未回答 '+remain+'問は不正解として採点しています。','notice',summary);
  if(hasImageErrors)el('p','表示できなかった画像があるため、この結果は参考です。通信環境を確認して最初からやり直してください。','notice',summary);
  if(grade.sceneCount){const rr=el('div',null,'result-results',result);if(grade.textCount){const x=el('div',null,null,rr);el('span','文章・標識標示',null,x);el('strong',grade.textPoints+' / '+grade.textCount+'点',null,x);}const y=el('div',null,null,rr);el('span','危険予測（'+grade.sceneCorrect+'/'+grade.sceneCount+'場面正解）',null,y);el('strong',grade.scenePoints+' / '+(grade.sceneCount*2)+'点',null,y);}
+ if(History){
+  const saved=History.record({id:historyRoundId,type:state.type,mode:state.mode,retry:state.retry,round:state.round,answers:state.answers,grade,timedOut,imageError:hasImageErrors,passLine:cfg.pass});
+  History.showResult(result,saved,showHistory);
+ }
  const subset=Engine.retryItems(state.round,grade);
  const addResultActions=position=>{
   const actions=el('div',null,'button-row',result);actions.dataset.position=position;

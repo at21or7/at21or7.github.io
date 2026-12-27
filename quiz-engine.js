@@ -3,7 +3,7 @@
 const TYPES={
  recommended:{label:'間違いやすい問題',count:50,pool:100,pass:47,minutes:0,groupCount:0},
  motorcycle:{label:'二輪車問題',count:50,pool:50,pass:47,minutes:0,groupCount:0},
- signs_markings:{label:'標識・標示問題',count:50,pool:50,pass:47,minutes:0,groupCount:0},
+ signs_markings:{label:'標識・標示問題',count:50,pool:150,pass:47,minutes:0,groupCount:0},
  hazard_prediction:{label:'危険予測イラスト問題',count:75,pool:25,pass:null,minutes:0,groupCount:25},
  karimen:{label:'仮免模擬試験',count:50,pool:300,pass:45,minutes:30,groupCount:0},
  honmen:{label:'本免模擬試験',count:105,pool:700,pass:90,minutes:50,groupCount:5}
@@ -14,7 +14,7 @@ function pool(d,t){
  if(t==='hazard_prediction')return d.hazard;
  if(t==='recommended')return d.honmen.slice(0,100);
  if(t==='motorcycle')return d.honmen.slice(100,150);
- if(t==='signs_markings')return d.honmen.slice(150,200);
+ if(t==='signs_markings')return Array.isArray(d.signsPool)?d.signsPool:d.honmen.slice(150,200).concat(d.signsAdded||[]);
  if(t==='honmen')return d.honmen;
  throw Error('不明な出題モード');
 }
@@ -36,7 +36,21 @@ function round(data,t,rng=Math.random){
  }
  if(available.length<50)throw Error('利用できる問題が50問未満です。画像・校内確認の状況をご確認ください。');
  // A complete category practice includes all its existing questions; avoid constraints apply to full mock and optional 100-question pool.
- const chosen=t==='recommended'?sampleWithAvoid(available,50,data.avoidPairs,rng):shuffle(available,rng).slice(0,50);
+ let chosen;
+ if(t==='signs_markings'){
+  // 同じ画像を用いる別問題は同一回に出題しない。
+  const groups=new Map(),pairs=[...data.avoidPairs];
+  for(const q of available){
+   if(!q.image)continue;
+   if(!groups.has(q.image))groups.set(q.image,[]);
+   const siblings=groups.get(q.image);
+   for(const id of siblings)pairs.push([id,q.id]);
+   siblings.push(q.id);
+  }
+  chosen=sampleWithAvoid(available,50,pairs,rng);
+ }else{
+  chosen=t==='recommended'?sampleWithAvoid(available,50,data.avoidPairs,rng):shuffle(available,rng).slice(0,50);
+ }
  return chosen.map(standard);
 }
 function evaluate(items,answers){
@@ -64,9 +78,16 @@ function retryItems(items,grade,rng=Math.random){
 function validateData(d){
  const ids=new Set();const assert=(v,m)=>{if(!v)throw Error(m)};
  assert(d.honmen.length===700,'本免問題数が700問ではありません');assert(d.karimen.length===300,'仮免問題数が300問ではありません');assert(d.hazard.length===25,'危険予測が25場面ではありません');
- const all=d.honmen.concat(d.karimen,d.hazard.flatMap(s=>s.items));for(const q of all){assert(typeof q.id==='string'&&!ids.has(q.id),'問題番号に重複があります');ids.add(q.id);assert(typeof q.a==='boolean'&&q.q&&q.e,'問題データに不備があります')}
+ const signs=d.signsAdded||[];assert(Array.isArray(signs),'標識・標示の追加データが不正です');
+ const all=d.honmen.concat(d.karimen,d.hazard.flatMap(s=>s.items),signs);for(const q of all){assert(typeof q.id==='string'&&!ids.has(q.id),'問題番号に重複があります');ids.add(q.id);assert(typeof q.a==='boolean'&&q.q&&q.e,'問題データに不備があります')}
  for(const s of d.hazard)assert(s.items.length===3&&s.image&&s.prompt,'危険予測のデータに不備があります');
  assert(d.honmen.every(q=>!(q.assetId&&!q.image&&q.enabled)), '画像未登録の問題が有効になっています');
+ assert(signs.every(q=>q.enabled===false||(q.enabled===true&&typeof q.image==='string'&&q.image.length>0)), '標識・標示の追加問題に画像がありません');
+ if(d.signsPool!==undefined){
+  assert(Array.isArray(d.signsPool),'専用標識問題データが不正です');
+  const signIds=new Set();
+  for(const q of d.signsPool){assert(typeof q.id==='string'&&!signIds.has(q.id),'標識問題番号に重複があります');signIds.add(q.id);assert(typeof q.a==='boolean'&&typeof q.q==='string'&&q.q.trim()&&typeof q.e==='string'&&q.e.trim()&&typeof q.enabled==='boolean','標識問題データに不備があります');assert(!q.enabled||(typeof q.image==='string'&&q.image.length>0),'出題する標識問題に画像がありません')}
+ }
  return true;
 }
 return {TYPES,shuffle,pool,round,evaluate,retryItems,validateData,sampleWithAvoid};
