@@ -1,7 +1,9 @@
 'use strict';
 (function(){
 const app=document.getElementById('app'),data=window.QUIZ_DATA,Engine=window.QuizEngine,History=window.StudyHistory;
-let historyRoundId=null;
+let historyRoundId=null,Weak=null;
+const weakConfig={label:"苦手問題の復習",pass:null,minutes:0};
+const config=type=>type==="weak_review"?weakConfig:Engine.TYPES[type];
 const state={screen:'home',type:null,mode:'exam',round:[],answers:new Map(),pos:0,retry:false,finished:true,deadline:0,timer:null,submitted:false,failedImages:new Set(),feedback:false};
 const ANALYTICS_ACTIVE=true;
 const GA_ID='G-SXPTJ0D324';
@@ -22,6 +24,7 @@ function track(name,params){if(ANALYTICS_ACTIVE&&typeof window.gtag==='function'
 function stopTimer(){clearInterval(state.timer);state.timer=null;}
 function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!confirm('現在の試験を終了して問題メニューに戻りますか？回答は保存されません。'))return;stopTimer();state.finished=true;clear('home');announce('学科試験対策アプリ');const h=el('div',null,'home-head',app);const copy=el('div',null,null,h);el('h1','学科試験対策アプリ',null,copy);el('p','村上中央自動車学校',null,copy);
  if(History)History.appendHome(app,showHistory);
+ if(Weak)appendWeakHome();
  const title=el('h2','分野別学習','section-title',app),grid=el('div',null,'study-grid',app);
  const practice=[
  ['recommended','間違いやすい問題','ランダム50問','wrong'],
@@ -32,6 +35,31 @@ function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!c
  const exam=el('section',null,'exam-section',app);el('h2','模擬試験','section-title',exam);const exams=el('div',null,'exam-grid',exam);
  for(const [type,label,n,min,pass,max] of [['karimen','仮免模擬試験',50,30,45,50],['honmen','本免模擬試験',105,50,90,100]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);el('span','›','exam-arrow',t).setAttribute('aria-hidden','true');const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,' / '+max+'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}}
 
+}
+function appendWeakHome(){
+ const w=Weak.read(),b=btn(null,showWeak,'history-home-card weak-home-card'+(w.ok&&w.total&&!w.active.length?' weak-done':''),app);b.dataset.action='weak-review';
+ const mark=el('span',null,'history-icon',b);mark.setAttribute('aria-hidden','true');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/></svg>';
+ const c=el('span',null,'history-home-copy',b);el('strong','苦手問題の復習',null,c);
+ el('small',!w.ok?'ブラウザの保存状態を確認':w.active.length?'未克服の問題 '+w.active.length+'問':w.total?'すべての苦手問題を克服しました！':'過去に間違えた問題を自動抽出',null,c);
+ el('span','›','history-arrow',b).setAttribute('aria-hidden','true');
+}
+function showWeak(){
+ stopTimer();state.finished=true;clear('weak');announce(weakConfig.label);
+ const top=el('div',null,'view-top',app);btn('‹ 問題メニュー',()=>home(true),'back-btn',top);el('span','個別復習','view-label',top);
+ const p=el('section',null,'panel setup weak-panel',app);el('h1','苦手問題の復習',null,p);
+ const w=Weak.read();
+ if(!w.ok){el('p','苦手問題を読み込めません。ブラウザの保存設定をご確認ください。','notice',p);return;}
+ el('p','未克服の問題','lead',p);const n=el('p',w.active.length,'weak-count',p);el('small','問',null,n);
+ el('p','克服した問題：'+w.mastered+'問','lead',p);
+ if(w.active.length){
+  const startWeak=limit=>{const latest=Weak.read();if(!latest.ok){alert('苦手問題を読み込めません。');return;}const subset=Weak.pick(latest.active,limit);if(!subset.length){showWeak();return;}start('weak_review','study',subset);};
+  btn('苦手問題を復習する（最大30問）',()=>startWeak(30),'primary full weak-start',p);
+  btn('間違いの多い問題から（最大10問）',()=>startWeak(10),'secondary full',p);
+  el('p','危険予測は場面ごとに3問出題します。','history-help',p);
+ }else{el('p',w.total?'すべての苦手問題を克服しました！':'学習を採点すると、実際に間違えた問題が自動で登録されます。','notice',p);btn('問題メニューへ',()=>home(true),'primary full',p);}
+ el('p','採点した学習で3回連続正解すると克服となります。再び間違えると再登録されます。未回答は登録せず、画像エラーのある回は記録を更新しません。','history-help',p);
+ el('p','苦手問題の復習結果は通常の得点・合格履歴には含めません。このブラウザ内に保存します。過去の学習記録からは現在の教材と一致する誤答のみ引き継ぎます。過去の正解回数は引き継げません。','history-help',p);
+ if(w.total)btn('苦手問題の記録をリセット',()=>{if(confirm('苦手問題と克服の記録を削除しますか？マイ学習記録は残ります。')){if(!Weak.reset().ok){alert('リセットできませんでした。');return;}showWeak();}},'weak-reset',p);
 }
 function showHistory(){if(!History)return;stopTimer();state.finished=true;clear('history');announce('マイ学習記録');History.render(app,{onHome:()=>home(true),data,engine:Engine});}
 function open(type){state.type=type;state.finished=true;stopTimer();clear('setup');const cfg=Engine.TYPES[type];announce(cfg.label);track('quiz_select',{quiz_type:type});
@@ -53,7 +81,7 @@ function start(type,mode,subset=null){
  try{state.round=subset||Engine.round(data,type);}catch(e){alert(e.message);return}
  historyRoundId=History?History.id():null;
  state.type=type;state.mode=mode;state.retry=!!subset;state.answers=new Map();state.pos=0;state.finished=false;state.submitted=false;state.failedImages=new Set();state.feedback=false;
- const min=Engine.TYPES[type].minutes;state.deadline=!state.retry&&mode==='exam'&&min?Date.now()+min*60000:0;
+ const min=config(type).minutes;state.deadline=!state.retry&&mode==='exam'&&min?Date.now()+min*60000:0;
  renderQuestion();if(state.deadline){state.timer=setInterval(updateTimer,250);updateTimer();}
 }
 function updateTimer(){if(state.finished||!state.deadline)return;const remain=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));const t=document.getElementById('timer');if(t){t.textContent='残り '+String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');t.classList.toggle('urgent',remain<60);}if(remain===0)finish(true);}
@@ -76,9 +104,9 @@ function selectAnswer(val,q){
 }
 function jump(pos){if(pos<0||pos>=state.round.length)return;state.pos=pos;renderQuestion();}
 function renderQuestion(scroll=true){
- const previousScroll=scroll?0:app.scrollTop;clear('quiz',scroll);const q=state.round[state.pos],cfg=Engine.TYPES[state.type],learn=state.mode==='study'||state.retry,answered=state.answers.size;
+ const previousScroll=scroll?0:app.scrollTop;clear('quiz',scroll);const q=state.round[state.pos],cfg=config(state.type),learn=state.mode==='study'||state.retry,answered=state.answers.size;
  const v=el('div',null,'view-top',app);el('span',cfg.label,'view-label',v);btn('終了・メニューに戻る',()=>home(),'back-btn',v);
- const p=el('section',null,'panel question-panel',app);const meta=el('div',null,'quiz-meta',p);el('strong',state.retry?'誤答再テスト':learn?'学習モード':'テストモード',null,meta);if(state.deadline){const tm=el('span','残り --:--','time',meta);tm.id='timer';}
+ const p=el('section',null,'panel question-panel',app);const meta=el('div',null,'quiz-meta',p);el('strong',state.type==='weak_review'?'苦手問題の復習':state.retry?'誤答再テスト':learn?'学習モード':'テストモード',null,meta);if(state.deadline){const tm=el('span','残り --:--','time',meta);tm.id='timer';}
  const pw=el('div',null,'progress-wrap',p),progress=el('progress',null,null,pw);progress.max=state.round.length;progress.value=answered;progress.setAttribute('aria-label','回答済み');el('span',answered+' / '+state.round.length+' 回答済み',null,pw);
  el('p','第 '+(state.pos+1)+' 問 / '+state.round.length+' 問'+(q.kind==='hazard'?'　場面 '+q.sceneNumber+'・小問 '+q.itemNumber+'/3':''),'question-no',p);
  const main=el('div',null,null,p);if(q.kind==='hazard')el('p',q.scenePrompt,'scene-prompt',main);
@@ -100,7 +128,7 @@ function finish(timedOut=false){
  if(state.finished)return;
  const remain=state.round.length-state.answers.size;
  if(!timedOut&&remain>0&&!confirm('未回答が'+remain+'問あります。採点しますか？'))return;
- state.finished=true;stopTimer();const grade=Engine.evaluate(state.round,state.answers),hasImageErrors=state.failedImages.size>0,cfg=Engine.TYPES[state.type],valid=remain===0&&!hasImageErrors;
+ state.finished=true;stopTimer();const grade=Engine.evaluate(state.round,state.answers),hasImageErrors=state.failedImages.size>0,cfg=config(state.type),valid=remain===0&&!hasImageErrors;
  let pass=state.retry?grade.score===grade.max:cfg.pass===null?null:grade.score>=cfg.pass;
  // Retests and invalid image sessions must never inflate completion/pass metrics.
  if(!state.retry&&!state.submitted&&!hasImageErrors&&(valid||timedOut)){
@@ -118,7 +146,13 @@ function finish(timedOut=false){
  if(remain)el('p','未回答 '+remain+'問は不正解として採点しています。','notice',summary);
  if(hasImageErrors)el('p','表示できなかった画像があるため、この結果は参考です。通信環境を確認して最初からやり直してください。','notice',summary);
  if(grade.sceneCount){const rr=el('div',null,'result-results',result);if(grade.textCount){const x=el('div',null,null,rr);el('span','文章・標識標示',null,x);el('strong',grade.textPoints+' / '+grade.textCount+'点',null,x);}const y=el('div',null,null,rr);el('span','危険予測（'+grade.sceneCorrect+'/'+grade.sceneCount+'場面正解）',null,y);el('strong',grade.scenePoints+' / '+(grade.sceneCount*2)+'点',null,y);}
- if(History){
+ if(Weak){
+  const w=Weak.record({id:historyRoundId,round:state.round,answers:state.answers,imageError:hasImageErrors});
+  const wb=el('div',null,'history-result '+(w.ok?'':'history-save-warning'),result);
+  el('span',w.ok?(hasImageErrors?'画像エラーのため苦手問題の記録は更新していません':'苦手問題：未克服 '+w.active.length+'問　｜　克服 '+w.mastered+'問'):'苦手問題の記録を保存できませんでした。',null,wb).setAttribute('role','status');
+  btn('苦手問題の復習を見る ›',showWeak,'history-link',wb);
+ }
+ if(History&&state.type!=='weak_review'){
   const saved=History.record({id:historyRoundId,type:state.type,mode:state.mode,retry:state.retry,round:state.round,answers:state.answers,grade,timedOut,imageError:hasImageErrors,passLine:cfg.pass});
   History.showResult(result,saved,showHistory);
  }
@@ -126,7 +160,7 @@ function finish(timedOut=false){
  const addResultActions=position=>{
   const actions=el('div',null,'button-row',result);actions.dataset.position=position;
   if(subset.length){const r=btn('間違えた問題を再テスト（'+subset.length+'問）',()=>start(state.type,'study',subset),'primary',actions);r.dataset.action='retry';}
-  const n=btn('新しい問題に挑戦',()=>start(state.type,state.retry?'exam':state.mode),'secondary',actions);n.dataset.action='new-round';
+  const n=btn(state.type==='weak_review'?'苦手問題の復習メニュー':'新しい問題に挑戦',()=>state.type==='weak_review'?showWeak():start(state.type,state.retry?'exam':state.mode),'secondary',actions);n.dataset.action='new-round';
   const m=btn('問題メニューに戻る',()=>home(true),'secondary',actions);m.dataset.action='menu';
  };
  addResultActions('top');
@@ -137,5 +171,5 @@ function finish(timedOut=false){
  addResultActions('bottom');
 }
 document.getElementById('home-link').addEventListener('click',()=>home());
-try{Engine.validateData(data);analyticsInit();home(true);}catch(e){clear('error');el('h1','問題データを読み込めませんでした',null,app);el('p',e.message,null,app);}
+try{Engine.validateData(data);if(window.WeakReview&&History)Weak=window.WeakReview.make(data,Engine,History);analyticsInit();home(true);}catch(e){clear('error');el('h1','問題データを読み込めませんでした',null,app);el('p',e.message,null,app);}
 })();
