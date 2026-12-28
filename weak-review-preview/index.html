@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<base href="/">
+<meta name="description" content="村上中央自動車学校の無料学科試験対策アプリ。本免700問・仮免300問・危険予測25場面75問を収録。模擬試験、採点、解説、誤答再テストに対応しています。">
+
+<meta name="theme-color" content="#123b63">
+<title>【確認用】学科試験対策アプリ｜村上中央自動車学校</title>
+<link rel="stylesheet" href="style.css?v=20261226-ui2">
+<style>
+/* マイ学習記録：既存アプリの配色・余白に合わせる */
+.history-home-card{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:#fff;border:1px solid #ccdae8;border-radius:12px;padding:12px 15px;margin:-7px 0 24px;color:var(--navy);box-shadow:0 2px 7px #123b6310;min-height:68px}
+.history-home-card:hover{background:#f5f9fd;border-color:#91adc8}
+.history-icon{background:#e6effa;color:#1b649e;width:42px;height:42px;flex:none;border-radius:10px;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:8px}
+.history-icon i{display:block;width:6px;border-radius:2px 2px 0 0;background:currentColor}
+.history-home-copy{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.45}
+.history-home-copy strong{font-size:18px;font-weight:750}
+.history-home-copy small{font-size:12px;color:var(--muted)}
+.history-arrow{font-size:24px;color:#7591ac;flex:none;line-height:1}
+.history-heading{margin:0 0 18px}.history-heading h1{color:var(--navy);font-size:clamp(26px,4vw,34px);line-height:1.35;margin:0 0 5px}.history-heading p{margin:0;color:var(--muted);font-size:14px}
+.history-content{display:grid;gap:16px}.history-content .panel{padding:20px 22px;min-width:0}
+.history-content h2{font-size:19px;color:var(--navy);line-height:1.4;margin:0 0 14px}.history-content h3{font-size:17px;color:var(--navy);margin:25px 0 12px}
+.history-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.history-stat{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;background:#f0f5fa;border-radius:10px;padding:12px 4px;color:var(--muted);font-size:13px}
+.history-stat strong{font-size:clamp(23px,5vw,34px);line-height:1.3;white-space:nowrap;letter-spacing:-.04em;color:var(--navy);font-variant-numeric:tabular-nums}
+.history-stat:nth-child(2) strong,.history-stat:nth-child(3) strong{color:var(--good)}
+.history-stat small{font-size:12px;margin-left:3px;letter-spacing:0}
+.history-help{font-size:12px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+.history-field{border-bottom:1px solid var(--line);padding:13px 0}.history-field:last-of-type{border:0;padding-bottom:2px}
+.history-field-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}.history-field-value{font-size:14px;color:var(--blue);font-weight:750;white-space:nowrap}
+.history-progress{height:7px;border-radius:999px;margin:7px 0;background:#e5edf5;overflow:hidden}.history-progress span{height:100%;display:block;background:#3575ac;border-radius:999px}
+.history-field-meta{font-size:12px;color:var(--muted);line-height:1.5}
+.history-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.history-filters label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:12px;color:var(--muted)}
+.history-filters select{min-width:0;width:100%;min-height:42px;padding:8px 9px;border:1px solid #cbd9e6;background:white;border-radius:8px;color:var(--navy);font-size:14px}
+.history-entry{display:flex;align-items:center;text-align:left;width:100%;gap:9px;background:#fff;border:0;border-bottom:1px solid var(--line);min-height:76px;padding:13px 2px;color:var(--ink)}
+.history-entry:hover{background:#f6faff}.history-entry-left,.history-entry-right{display:flex;flex-direction:column;min-width:0;line-height:1.5;gap:3px}.history-entry-left{flex:1}.history-entry-left strong{font-size:15px}.history-entry-left small{font-size:12px;color:var(--muted)}.history-entry-right{align-items:flex-end;flex-shrink:0}.history-entry-right strong{white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.history-badge{display:inline-flex;font-size:11px;font-weight:750;border-radius:5px;padding:2px 6px;color:var(--muted);background:#eef1f4;text-align:center}.history-badge.pass{color:#176b42;background:#e4f4eb}.history-badge.fail{color:#a02e38;background:#fbeaed}
+.history-pages{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}.history-pages .secondary{font-size:14px;padding:8px 12px;min-height:42px}
+.history-empty{text-align:center;padding:26px 10px;color:var(--muted)}.history-empty strong{color:var(--navy)}.history-empty p{font-size:14px;line-height:1.65;margin:9px 0 14px}.history-empty .secondary{font-size:14px}
+.history-settings .history-delete{background:#fff;border:1px solid #e5bec2;color:#a32f39;font-size:13px;border-radius:8px;padding:8px 12px;min-height:42px;margin:14px 0 0}.history-settings p{margin:0}
+.history-detail h2{margin:12px 0 0}.history-detail-score{display:flex;align-items:center;gap:15px;margin:18px 0 5px}.history-detail-score strong{font-size:32px;color:var(--navy);font-variant-numeric:tabular-nums}.history-detail-score .history-badge{font-size:14px;padding:5px 9px}
+.history-result{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#e8f5ec;color:#155f36;border:1px solid #d1e8d9;padding:10px 12px;border-radius:9px;margin:16px 0;font-size:13px;font-weight:650}
+.history-save-warning{background:#fff5e2;border-color:#f0d4a4;color:#805411}.history-link{border:0;background:none;text-align:left;font-size:13px;font-weight:750;color:var(--blue);padding:5px 0;min-height:36px}
+@media(max-width:650px){
+ .history-home-card{padding:10px 12px;margin:-3px 0 21px;min-height:65px}.history-home-copy strong{font-size:17px}
+ .history-content{gap:12px}.history-content .panel{padding:17px 14px}.history-content h2{font-size:18px}.history-stat{padding:12px 3px;font-size:12px}
+ .history-field-top{font-size:14px}.history-entry-left strong{font-size:14px}.history-entry-left small{font-size:11px}.history-entry-right strong{font-size:14px}.history-entry{gap:7px}.history-badge{font-size:10px}.history-filters select{font-size:16px}
+ .history-detail-score strong{font-size:27px}
+}
+
+</style>
+<style>
+/* TOPの学習記録と揃えた重点復習カード */
+.history-home-card:has(+.weak-home-card){margin-bottom:10px}
+.weak-home-card{background:#fff6e8;border-color:#e6c78b;margin:0 0 24px}
+.weak-home-card:hover{background:#fff0d8;border-color:#ca963e}
+.weak-home-card .history-icon{background:#fce4b9;color:#a55f0e;align-items:center;padding:6px}
+.weak-home-card .history-icon svg{width:29px;height:29px}
+.weak-home-card .history-home-copy small,.weak-home-card .history-arrow{color:#835618}
+.weak-home-card.weak-done{background:#edf8f1;border-color:#bdddc8}
+.weak-home-card.weak-done .history-icon{background:#d8f0e0;color:#206d46}
+.weak-home-card.weak-done .history-home-copy small{color:#206d46}
+.weak-panel{border-top:4px solid #cc8a32}
+.weak-panel .weak-count{font-size:38px;line-height:1.3;color:#99580c;font-weight:750;margin:5px 0 16px}
+.weak-panel .weak-count small{font-size:16px;margin-left:4px}
+.weak-panel .weak-start{background:#a85c0b;border-color:#a85c0b;color:white}
+.weak-panel .weak-start:hover{background:#854909}
+.weak-panel .secondary.full{margin-top:10px}
+.weak-panel .weak-reset{margin-top:24px;background:transparent;color:#9f323b;border:1px solid #e4c8ca;border-radius:8px;padding:10px 12px;font-size:13px}
+@media(max-width:650px){.weak-home-card{margin:0 0 21px}}
+
+.preview-demo{margin:-13px 0 22px;padding:10px 12px;border:1px dashed #d3a263;background:#fffaf2;border-radius:8px;font-size:12px;color:#77521d}.preview-demo p{margin:0 0 6px}.preview-demo button{color:#785018;font-size:13px;padding:8px 12px;min-height:42px}
+</style>
+</head>
+<body>
+<header class="site-header">
+ <div class="header-inner">
+  <button id="home-link" class="brand" type="button" aria-label="問題メニューに戻る"><img id="school-logo" src="logo.png" alt="村上中央自動車学校"></button>
+  <div class="header-right"><span class="preview-status">確認用テスト版</span><a href="https://murakami-ds.com/" class="official-header" target="_blank" rel="noopener">公式サイト <span aria-hidden="true">↗</span></a></div>
+ </div>
+</header>
+<main id="app" tabindex="-1"><p>学科問題を読み込んでいます。</p></main>
+<footer id="site-footer" class="footer"><a href="https://murakami-ds.com/" target="_blank" rel="noopener">村上中央自動車学校 公式サイトへ <span aria-hidden="true">↗</span></a><p>© 村上中央自動車学校</p></footer>
+<noscript><p>学科アプリを使用するにはJavaScriptを有効にしてください。</p></noscript>
+<script src="data.js?v=20261228-k040"></script>
+<script src="sign-questions.js?v=20261227-signs4"></script>
+<script src="quiz-engine.js?v=20261227-signs-history1"></script>
+<script>
+/* 村上中央自動車学校　マイ学習記録 v1
+   履歴はこのブラウザの localStorage のみに保存。外部への送信なし。 */
+(function(root,factory){
+ const api=factory(root);
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHistory=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(root){
+'use strict';
+const KEY='murakami-ds:weak-preview:study-history:v1', LIMIT=300, VERSION=1;
+const TYPES={
+ karimen:'仮免模擬試験',honmen:'本免模擬試験',recommended:'間違いやすい問題',
+ motorcycle:'二輪車問題',signs_markings:'標識・標示',hazard_prediction:'危険予測イラスト'
+};
+const int=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
+function questionHash(q){
+ // 教材が変わった場合に過去の誤答と異なる問題を表示しないための照合値
+ let hash=2166136261;
+ const str=JSON.stringify([q.q,q.a,q.e,q.image||'',q.scenePrompt||'']);
+ for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return (hash>>>0).toString(16).padStart(8,'0');
+}
+function id(){
+ try{if(root.crypto?.randomUUID)return root.crypto.randomUUID();}catch(_){}
+ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);
+}
+function normalize(rec){
+ if(!rec||typeof rec.id!=='string'||rec.id.length>100||!int(rec.date,0,8640000000000000)||!Object.prototype.hasOwnProperty.call(TYPES,rec.type)||!['test','study','retry'].includes(rec.mode)||!int(rec.max,1,105)||!int(rec.score,0,rec.max)||!int(rec.total,1,105)||!int(rec.answered,0,rec.total)||!int(rec.correct,0,rec.answered)||typeof rec.timedOut!=='boolean'||typeof rec.imageError!=='boolean'||!(rec.passLine===null||int(rec.passLine,1,rec.max))||!Array.isArray(rec.wrong)||rec.wrong.length!==rec.total-rec.correct)throw Error('学習記録の形式が不正です。');
+ const seen=new Set();
+ const wrong=rec.wrong.map(w=>{if(!Array.isArray(w)||w.length!==3||typeof w[0]!=='string'||w[0].length>100||seen.has(w[0])||![true,false,null].includes(w[1])||typeof w[2]!=='string'||!(/^[0-9a-f]{8}$/).test(w[2]))throw Error('誤答記録の形式が不正です。');seen.add(w[0]);return [w[0],w[1],w[2]];});
+ return {id:rec.id,date:rec.date,type:rec.type,mode:rec.mode,score:rec.score,max:rec.max,total:rec.total,answered:rec.answered,correct:rec.correct,timedOut:rec.timedOut,imageError:rec.imageError,passLine:rec.passLine,wrong};
+}
+function valid(r){return !r.imageError&&r.answered===r.total;}
+function eligible(r){return r.mode==='test'&&r.passLine!==null&&valid(r);}
+function passed(r){return eligible(r)&&r.score>=r.passLine;}
+function parse(text){
+ if(text===null)return [];
+ const d=JSON.parse(text);if(!d||d.version!==VERSION||!Array.isArray(d.records)||d.records.length>LIMIT)throw Error('学習記録の形式が不正です。');
+ const seen=new Set();return d.records.map(r=>{let n=normalize(r);if(seen.has(n.id))throw Error('学習記録が重複しています。');seen.add(n.id);return n;}).sort((a,b)=>b.date-a.date);
+}
+function createStore(storageGetter){
+ const get=typeof storageGetter==='function'?storageGetter:()=>storageGetter;
+ return {
+  read(){try{return {ok:true,records:parse(get().getItem(KEY))};}catch(e){return {ok:false,records:[],error:String(e.message||e)}}},
+  save(record){
+   try{
+    const rec=normalize(record),storage=get(),items=parse(storage.getItem(KEY));
+    if(items.some(r=>r.id===rec.id))return {ok:true,duplicate:true};
+    const records=[rec,...items].sort((a,b)=>b.date-a.date).slice(0,LIMIT);
+    storage.setItem(KEY,JSON.stringify({version:VERSION,records}));
+    return {ok:true,records};
+   }catch(e){return {ok:false,error:String(e.message||e)};}
+  },
+  clear(){try{get().removeItem(KEY);return {ok:true};}catch(e){return {ok:false,error:String(e.message||e)}}}
+ };
+}
+const store=createStore(()=>root.localStorage);
+function makeRecord({id:roundId,date=Date.now(),type,mode,retry=false,round,answers,grade,timedOut=false,imageError=false,passLine=null}){
+ const wrong=round.filter(q=>answers.get(q.id)!==q.a).map(q=>[q.id,answers.has(q.id)?answers.get(q.id):null,questionHash(q)]);
+ return normalize({id:roundId,date,type,mode:retry?'retry':mode==='study'?'study':'test',score:grade.score,max:grade.max,total:round.length,answered:grade.answered,correct:grade.correctItems,timedOut:!!timedOut,imageError:!!imageError,passLine:retry?null:passLine,wrong});
+}
+function summarize(records){
+ const tests=records.filter(eligible),passes=tests.filter(passed).length;
+ return {total:records.length,tests:tests.length,passes,rate:tests.length?Math.round(passes/tests.length*100):null,studied:records.filter(valid).length};
+}
+function typeSummary(records,type){
+ const a=records.filter(r=>r.type===type),complete=a.filter(r=>valid(r)&&r.mode!=='retry');
+ const tests=a.filter(eligible);
+ return {total:a.length,tests:tests.length,passes:tests.filter(passed).length,best:complete.length?Math.max(...complete.map(r=>r.score/r.max*100)):null,average:complete.length?Math.round(complete.reduce((s,r)=>s+r.correct/r.total,0)/complete.length*100):null};
+}
+function record(payload){try{return store.save(makeRecord(payload));}catch(e){return {ok:false,error:String(e.message||e)}}}
+function modeName(r){return r.mode==='retry'?'誤答再テスト':r.mode==='study'?'学習モード':r.type==='karimen'||r.type==='honmen'?'模擬試験':'テスト';}
+function outcome(r){
+ if(r.imageError)return ['画像未表示・参考','neutral'];
+ if(!valid(r))return [r.timedOut?'時間切れ・参考':'未回答あり・参考','neutral'];
+ if(eligible(r))return passed(r)?['合格','pass']:['不合格','fail'];
+ if(r.mode==='retry')return r.score===r.max?['復習クリア','pass']:['復習結果','neutral'];
+ return ['学習結果','neutral'];
+}
+const dateFormat=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+function formatDate(t){return dateFormat.format(new Date(t));}
+function el(tag,txt,cls,parent){const n=root.document.createElement(tag);if(cls)n.className=cls;if(txt!==null&&txt!==undefined)n.textContent=txt;if(parent)parent.append(n);return n;}
+function btn(txt,fn,cls,parent){const n=el('button',txt,cls,parent);n.type='button';n.addEventListener('click',fn);return n;}
+function appendHome(parent,onOpen){
+ const b=btn(null,onOpen,'history-home-card',parent);b.dataset.action='history';b.setAttribute('aria-label','マイ学習記録を開く');
+ const mark=el('span',null,'history-icon',b);mark.setAttribute('aria-hidden','true');
+ for(const x of [10,17,24]){const line=el('i',null,null,mark);line.style.height=x+'px';}
+ const copy=el('span',null,'history-home-copy',b);el('strong','マイ学習記録',null,copy);
+ const saved=store.read();let desc='受験履歴・合格状況を確認';
+ if(!saved.ok)desc='このブラウザの保存状態を確認';
+ else if(saved.records.length)desc='学習 '+saved.records.length+'回　｜　合格 '+summarize(saved.records).passes+'回';
+ el('small',desc,null,copy);el('span','›','history-arrow',b).setAttribute('aria-hidden','true');
+}
+function showResult(parent,save,onOpen){
+ const box=el('div',null,'history-result '+(save.ok?'':'history-save-warning'),parent);
+ const msg=el('span',save.ok?'✓ 学習記録を保存しました':'学習記録を保存できませんでした。ブラウザの保存設定や空き容量をご確認ください。',null,box);msg.setAttribute('role','status');
+ btn('マイ学習記録を見る ›',onOpen,'history-link',box);
+}
+function render(parent,{onHome,data,engine}){
+ let category='all',mode='all',page=0,selected=null;
+ const header=el('div',null,'view-top',parent);btn('‹ 問題メニュー',onHome,'back-btn',header);el('span','学習記録','view-label',header);
+ const title=el('div',null,'history-heading',parent);el('h1','マイ学習記録',null,title);el('p','自分の学習状況を振り返りましょう。',null,title);
+ const result=store.read();
+ const container=el('div',null,'history-content',parent);
+ function draw(){
+  container.replaceChildren();
+  if(!result.ok){const p=el('section',null,'panel history-empty',container);el('h2','学習記録を読み込めません',null,p);el('p','ブラウザの設定・保存領域をご確認ください。既存のデータは自動で削除していません。',null,p);return;}
+  let records=result.records;
+  if(selected){drawDetail(records.find(r=>r.id===selected));return;}
+  const stats=summarize(records),summary=el('section',null,'panel history-summary',container);
+  el('h2','全体の記録',null,summary);
+  const tiles=el('div',null,'history-stat-grid',summary);
+  for(const [name,value,unit] of [['学習回数',stats.total,'回'],['合格回数',stats.passes,'回'],['合格率',stats.rate===null?'—':stats.rate,stats.rate===null?'':'%']]){
+   const b=el('div',null,'history-stat',tiles);el('span',name,null,b);const val=el('strong',String(value),null,b);el('small',unit,null,val);
+  }
+  el('p','合格率：合否のある通常テスト '+stats.tests+'回を集計（全問回答・画像エラーなし）。学習モード・誤答再テスト・参考結果は含みません。','history-help',summary);
+  const fields=el('section',null,'panel history-fields',container);el('h2','分野別の学習状況',null,fields);
+  for(const [type,name] of Object.entries(TYPES)){
+   const s=typeSummary(records,type),item=el('div',null,'history-field',fields),top=el('div',null,'history-field-top',item);
+   el('strong',name,null,top);el('span',s.average===null?(s.total?'集計対象なし':'未学習'):s.average+'%','history-field-value',top);
+   const progress=el('div',null,'history-progress',item);progress.setAttribute('role','progressbar');progress.setAttribute('aria-label',name+' 正答率');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');if(s.average!==null)progress.setAttribute('aria-valuenow',String(s.average));else progress.setAttribute('aria-valuetext','学習記録なし');const fill=el('span',null,null,progress);fill.style.width=(s.average||0)+'%';
+   el('div','学習 '+s.total+'回'+(s.tests?'　｜　合格 '+s.passes+'/'+s.tests+'回':'')+(s.best!==null?'　｜　最高得点率 '+Math.round(s.best)+'%':''),'history-field-meta',item);
+  }
+  el('p','正答率は全問回答した通常テスト・学習モードの平均です。未回答・画像エラー・誤答再テストは除外します。','history-help',fields);
+  const list=el('section',null,'panel history-list',container);el('h2','受験・学習履歴',null,list);
+  const filters=el('div',null,'history-filters',list);
+  function selectOptions(label,opts,value,onChange){
+   const lab=el('label',label,null,filters),s=el('select',null,null,lab);for(const [k,v] of opts){const o=el('option',v,null,s);o.value=k;}s.value=value;s.addEventListener('change',()=>{onChange(s.value);page=0;draw();});return s;
+  }
+  selectOptions('分野',[['all','すべての分野'],...Object.entries(TYPES)],category,v=>category=v);
+  selectOptions('モード',[['all','すべてのモード'],['test','通常テスト'],['study','学習モード'],['retry','誤答再テスト']],mode,v=>mode=v);
+  const filtered=records.filter(r=>(category==='all'||r.type===category)&&(mode==='all'||r.mode===mode));
+  if(!filtered.length){const empty=el('div',null,'history-empty',list);el('strong',records.length?'条件に合う履歴がありません':'まだ学習記録がありません',null,empty);el('p',records.length?'絞り込み条件を変更してください。':'テストや学習モードを最後まで進めて採点すると、自動でここに記録されます。',null,empty);if(!records.length)btn('問題メニューへ',onHome,'secondary',empty);}
+  else{
+   const n=20,offset=page*n;el('p',filtered.length+'件中 '+(offset+1)+'〜'+Math.min(offset+n,filtered.length)+'件','history-help',list);
+   for(const r of filtered.slice(offset,offset+n)){
+    const b=btn(null,()=>{selected=r.id;draw();root.scrollTo(0,0);},'history-entry',list);
+    const left=el('span',null,'history-entry-left',b);el('strong',TYPES[r.type],null,left);el('small',formatDate(r.date)+'　'+modeName(r),null,left);
+    const right=el('span',null,'history-entry-right',b);el('strong',r.score+' / '+r.max+'点',null,right);const [s,c]=outcome(r);el('span',s,'history-badge '+c,right);el('span','›','history-arrow',b).setAttribute('aria-hidden','true');
+   }
+   if(filtered.length>n){const p=el('div',null,'history-pages',list);btn('‹ 前へ',()=>{page--;draw();},'secondary',p).disabled=page===0;el('span',(page+1)+' / '+Math.ceil(filtered.length/n),null,p);btn('次へ ›',()=>{page++;draw();},'secondary',p).disabled=offset+n>=filtered.length;}
+  }
+  container.append(fields);
+  const note=el('section',null,'panel history-settings',container);el('h2','保存について',null,note);
+  el('p','このスマートフォン・ブラウザに直近'+LIMIT+'件を保存します。集計も保存されている記録が対象です。個人名や教習生番号の登録は不要です。学校側に学習履歴を送信する機能ではありません。ブラウザのデータ削除・機種変更等で履歴が失われることがあります。','history-help',note);
+  if(records.length)btn('すべての学習記録を削除',()=>{if(!root.confirm('このブラウザに保存した学習記録'+records.length+'件をすべて削除しますか？削除すると復元できません。'))return;const c=store.clear();if(!c.ok){root.alert('削除できませんでした。');return;}result.records=[];page=0;draw();},'history-delete',note);
+ }
+ function drawDetail(r){
+  if(!r){selected=null;draw();return;}
+  const p=el('section',null,'panel history-detail',container);btn('‹ 履歴一覧に戻る',()=>{selected=null;draw();root.scrollTo(0,0);},'back-btn',p);el('h2',TYPES[r.type],null,p);el('p',formatDate(r.date)+'　'+modeName(r),'history-help',p);
+  const [s,c]=outcome(r),score=el('div',null,'history-detail-score',p);el('span',s,'history-badge '+c,score);el('strong',r.score+' / '+r.max+'点',null,score);el('p','正答 '+r.correct+' / '+r.total+'問　｜　回答 '+r.answered+'問',null,p);
+  if(r.passLine!==null&&r.mode==='test')el('p','合格ライン '+r.passLine+'点','history-help',p);
+  el('h3','間違えた問題・未回答（'+r.wrong.length+'問）',null,p);
+  if(!r.wrong.length){el('p','間違えた問題はありません。',null,p);return;}
+  let map=new Map();
+  try{
+   const items=r.type==='honmen'?data.honmen:r.type==='hazard_prediction'?[]:engine.pool(data,r.type);
+   if(r.type==='honmen'||r.type==='hazard_prediction')for(const scene of data.hazard)for(const q of scene.items)map.set(q.id,{...q,image:scene.image,scenePrompt:scene.prompt,kind:'hazard'});
+   for(const q of items)map.set(q.id,q);
+  }catch(_){}
+  for(const [qid,value,hash] of r.wrong){
+   const q=map.get(qid),item=el('details',null,'review-item history-wrong',p);el('summary',qid+'　'+(value===null?'未回答':'× 不正解'),'bad-text',item);
+   if(!q||questionHash(q)!==hash){el('p','教材が更新されたため、受験時の問題文を表示できません。問題ID：'+qid,null,item);continue;}
+   if(q.scenePrompt)el('p',q.scenePrompt,'scene-prompt',item);el('p',q.q,'review-q',item);
+   if(q.image){const img=el('img',null,q.kind==='hazard'?'hazard-image':'q-image',item);img.src=q.image;img.alt='問題の画像';img.loading='lazy';}
+   el('p','あなたの回答：'+(value===null?'未回答':value?'○':'×')+'　／　正解：'+(q.a?'○':'×'),'review-answer bad-text',item);
+   el('p','解説：'+q.e,null,item);
+  }
+ }
+ draw();
+}
+return {KEY,LIMIT,TYPES,read:()=>store.read(),createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,id,appendHome,showResult,render};
+});
+
+</script>
+<script>
+/* 苦手問題の復習: 端末内の保存。通常の得点・合格記録とは分離。 */
+(function(root,factory){
+ const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.WeakReview=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(root){
+'use strict';
+const KEY='murakami-ds:weak-preview:weak-review:v1', VERSION=1, TARGET=3, MAX=30;
+function catalog(data,engine){
+ const out=new Map();
+ for(const q of [...data.honmen,...data.karimen,...engine.pool(data,'signs_markings')]){
+  if(q.enabled===true)out.set(q.id,{...q,kind:'text'});
+ }
+ for(const [i,s] of data.hazard.entries())for(const [j,q] of s.items.entries())
+  out.set(q.id,{...q,kind:'hazard',image:s.image,sceneId:s.id,sceneTitle:s.title,scenePrompt:s.prompt,sceneNumber:i+1,itemNumber:j+1});
+ return out;
+}
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const blank=()=>({version:VERSION,entries:{},processed:[]});
+function parse(raw){
+ if(raw===null)return null;
+ const d=JSON.parse(raw);
+ if(!d||d.version!==VERSION||!d.entries||typeof d.entries!=='object'||Array.isArray(d.entries)||!Array.isArray(d.processed)||d.processed.length>500||d.processed.some(x=>typeof x!=='string'))throw Error('苦手問題の保存形式が不正です。');
+ for(const [id,e] of Object.entries(d.entries)){
+  if(!/^[A-Za-z0-9-]{1,100}$/.test(id)||!e||!(/^[0-9a-f]{8}$/).test(e.hash)||!Number.isSafeInteger(e.wrong)||e.wrong<1||!Number.isInteger(e.streak)||e.streak<0||e.streak>TARGET||!Number.isSafeInteger(e.last)||e.last<0)throw Error('苦手問題の保存形式が不正です。');
+ }
+ return d;
+}
+function note(d,q,value,hash,date){
+ if(typeof value!=='boolean')return;
+ const current=hash(q),previous=own(d.entries,q.id)?d.entries[q.id]:null;
+ let e=previous?.hash===current?previous:null;
+ if(value!==q.a){d.entries[q.id]={hash:current,wrong:(e?.wrong||0)+1,streak:0,last:date};}
+ else if(e&&e.streak<TARGET){e.streak++;e.last=date;}
+}
+function createStore(getStorage,hash){
+ function readOrSeed(map,history){
+  const storage=getStorage(),existing=parse(storage.getItem(KEY));
+  if(existing!==null)return {storage,d:existing};
+  const d=blank();
+  // 旧履歴に正解した設問のIDは無い。実際に誤答した設問だけ引き継ぐ。
+  if(history&&!history.ok)throw Error('既存の学習記録を読み込めません。');
+  for(const r of [...(history?.records||[])].sort((a,b)=>a.date-b.date)){
+   if(r.imageError)continue;
+   for(const [id,value,savedHash] of r.wrong){
+    const q=map.get(id);
+    if(q&&typeof value==='boolean'&&value!==q.a&&hash(q)===savedHash)note(d,q,value,hash,r.date);
+   }
+  }
+  d.processed=(history?.records||[]).slice(0,500).map(r=>r.id);
+  storage.setItem(KEY,JSON.stringify(d));return {storage,d};
+ }
+ function view(d,map){
+  const entries=Object.entries(d.entries).filter(([id,e])=>map.has(id)&&hash(map.get(id))===e.hash);
+  const active=entries.filter(([,e])=>e.streak<TARGET).sort((a,b)=>b[1].wrong-a[1].wrong||a[1].streak-b[1].streak||a[1].last-b[1].last||a[0].localeCompare(b[0]));
+  return {ok:true,active,mastered:entries.length-active.length,total:entries.length};
+ }
+ const failure=e=>({ok:false,active:[],mastered:0,total:0,error:String(e.message||e)});
+ return {
+  read(map,history){try{return view(readOrSeed(map,history).d,map);}catch(e){return failure(e);}},
+  record(map,history,{id,round,answers,imageError=false,date=Date.now()}){
+   try{
+    if(typeof id!=='string'||!id)throw Error('復習記録IDが不正です。');
+    const {storage,d}=readOrSeed(map,history);
+    if(imageError||d.processed.includes(id))return view(d,map);
+    const seen=new Set();
+    for(const q of round){
+     const current=map.get(q.id);
+     if(!current||hash(current)!==hash(q)||seen.has(q.id))continue;
+     seen.add(q.id);note(d,current,answers.get(q.id),hash,date);
+    }
+    d.processed=[id,...d.processed].slice(0,500);
+    // 古い教材と一致しない記録を整理する。
+    for(const [key,e] of Object.entries(d.entries))if(!map.has(key)||hash(map.get(key))!==e.hash)delete d.entries[key];
+    storage.setItem(KEY,JSON.stringify(d));return view(d,map);
+   }catch(e){return failure(e);}
+  },
+  reset(){try{getStorage().setItem(KEY,JSON.stringify(blank()));return {ok:true};}catch(e){return failure(e);}}
+ };
+}
+function pick(map,active,limit=MAX){
+ // 危険予測は1場面3問のまとまりを維持し、通常の場面採点を利用する。
+ const out=[],seen=new Set(),scenes=new Set();let sceneNumber=0;
+ for(const [id] of active){
+  if(seen.has(id))continue;const q=map.get(id);if(!q)continue;
+  if(q.kind==='hazard'){
+   if(scenes.has(q.sceneId))continue;
+   const group=[...map.values()].filter(v=>v.sceneId===q.sceneId).sort((a,b)=>a.itemNumber-b.itemNumber);
+   if(group.length!==3||out.length+3>limit)continue;
+   sceneNumber++;scenes.add(q.sceneId);for(const v of group){seen.add(v.id);out.push({...v,sceneNumber});}
+  }else if(out.length<limit){seen.add(id);out.push(q);}
+  if(out.length===limit)break;
+ }
+ return out;
+}
+function make(data,engine,history){
+ const map=catalog(data,engine),store=createStore(()=>root.localStorage,history.questionHash);
+ const previous=()=>history.read();
+ return {read:()=>store.read(map,previous()),record:payload=>store.record(map,previous(),payload),reset:()=>store.reset(),pick:(active,limit)=>pick(map,active,limit)};
+}
+return {KEY,TARGET,MAX,catalog,createStore,pick,make};
+});
+
+</script>
+<script>
+'use strict';
+(function(){
+const app=document.getElementById('app'),data=window.QUIZ_DATA,Engine=window.QuizEngine,History=window.StudyHistory;
+let historyRoundId=null,Weak=null;
+const weakConfig={label:"苦手問題の復習",pass:null,minutes:0};
+const config=type=>type==="weak_review"?weakConfig:Engine.TYPES[type];
+const state={screen:'home',type:null,mode:'exam',round:[],answers:new Map(),pos:0,retry:false,finished:true,deadline:0,timer:null,submitted:false,failedImages:new Set(),feedback:false};
+const ANALYTICS_ACTIVE=false;
+const GA_ID='G-SXPTJ0D324';
+const SVG={
+ wrong:'<svg viewBox="0 0 100 85" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="20" y="13" width="58" height="61" rx="7" fill="#bad5ef"/><rect x="14" y="9" width="58" height="61" rx="7" fill="#fff" stroke="#285991" stroke-width="1.9"/><path d="m24 24 4 4 7-8m-11 18 4 4 7-8m-11 18 4 4 7-8" fill="none" stroke="#229879" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 24h20M41 38h20M41 52h20" stroke="#93adc3" stroke-width="2.4" stroke-linecap="round"/><circle cx="72" cy="60" r="17" fill="#f5b938" stroke="#fff" stroke-width="3"/><path d="M72 52v10" stroke="#fff" stroke-width="3.8" stroke-linecap="square"/><circle cx="72" cy="66.5" r="1.8" fill="#fff"/></svg>',
+ bike:'<svg viewBox="0 0 100 85" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="23" cy="62" r="15" fill="#34445a"/><circle cx="78" cy="62" r="15" fill="#34445a"/><circle cx="23" cy="62" r="8" fill="#b5c5d7"/><circle cx="78" cy="62" r="8" fill="#b5c5d7"/><path d="M23 62 38 40h28L60 62H23Z" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 39Q46 27 65 36L59 47H40Z" fill="#2872bf"/><path d="M20 36H39L43 41H23Z" fill="#24354d"/><rect x="40" y="47" width="18" height="12" rx="2" fill="#71849a"/><path d="m61 62 9-30m0 0 8 30" fill="none" stroke="#64748b" stroke-width="5" stroke-linejoin="round"/><path d="M52 21h10l8 10" fill="none" stroke="#34445a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="71" y="32" width="12" height="8" rx="3" fill="#f6bd4a"/></svg>',
+ sign:'<svg viewBox="0 0 100 85" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M26 45v31M72 48v28" fill="none" stroke="#8494a4" stroke-width="5"/><path d="M10 77h77" stroke="#bfc9d9" stroke-width="2.5" stroke-linecap="round"/><circle cx="26" cy="30" r="21" fill="#fff" stroke="#dc3c42" stroke-width="5"/><text x="26" y="37" font-family="Arial, sans-serif" font-weight="700" font-size="22" text-anchor="middle" fill="#254578">40</text><path d="M48 15h48L72 53Z" fill="#d93640" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"/><text x="72" y="31" font-family="Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, sans-serif" font-weight="700" font-size="10" fill="#fff" text-anchor="middle">止まれ</text></svg>',
+ hazard:'<svg viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="8" y="24" width="124" height="59" rx="11" fill="#fff" stroke="#285f9f" stroke-width="2.8"/><path d="M55 27h29l44 53H12Z" fill="#79889a"/><path d="M69 28v6m0 7v6m0 7v6m0 7v6" stroke="#fff" stroke-width="3.2" stroke-dasharray="3 2"/><path d="M41 50h11m7 0h11m7 0h9m-52 7h11m7 0h11m7 0h11m7 0h7" stroke="#fff" stroke-width="3.5" stroke-linecap="butt"/><rect x="47" y="64" width="25" height="14" rx="5" fill="#2c72b9"/><rect x="51" y="67" width="17" height="4" rx="2" fill="#d7efff"/><ellipse cx="91" cy="46" rx="8" ry="15" fill="#f5ca68" opacity=".22"/><g fill="#34445a" stroke="#34445a" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="91" cy="39" rx="4.6" ry="3.4" stroke="none"/><path d="M91 44v9m0-7-9 5m9-5 9 5m-9 2-7 7m7-7 7 7" fill="none" stroke-width="3.1"/></g><ellipse cx="91" cy="46" rx="26" ry="17" fill="#f5bf4d" fill-opacity=".2" stroke="#dc961d" stroke-width="4"/><path d="m112 59 19 13" stroke="#dc961d" stroke-width="6.5" stroke-linecap="round"/></svg>',
+ exam:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="20" height="24" rx="3"/><path d="M12 10h8M12 15h8m-8 5 2 2 6-6"/></svg>',
+};
+function el(tag,text,cls,parent){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined&&text!==null)n.textContent=text;if(parent)parent.append(n);return n}
+function btn(text,fn,cls,parent){const b=el('button',text,cls,parent);b.type='button';b.addEventListener('click',fn);return b}
+function icon(name,cls,parent){const s=el('span',null,cls,parent);s.innerHTML=SVG[name];s.setAttribute('aria-hidden','true');return s}
+function clear(screen,scroll=true){state.screen=screen;app.replaceChildren();document.querySelector('.answer-dock')?.remove();document.body.classList.toggle('quiz-open',screen==='quiz');if(scroll){app.scrollTop=0;window.scrollTo(0,0);}}
+function announce(title){document.title='【確認用】'+title+'｜村上中央自動車学校';}
+function analyticsInit(){if(!ANALYTICS_ACTIVE)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};const scr=document.createElement('script');scr.async=true;scr.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.append(scr);window.gtag('js',new Date());window.gtag('config',GA_ID);}
+function track(name,params){if(ANALYTICS_ACTIVE&&typeof window.gtag==='function')window.gtag('event',name,params);}
+function stopTimer(){clearInterval(state.timer);state.timer=null;}
+function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!confirm('現在の試験を終了して問題メニューに戻りますか？回答は保存されません。'))return;stopTimer();state.finished=true;clear('home');announce('学科試験対策アプリ');const h=el('div',null,'home-head',app);const copy=el('div',null,null,h);el('h1','学科試験対策アプリ',null,copy);el('p','村上中央自動車学校',null,copy);
+ if(History)History.appendHome(app,showHistory);
+ if(Weak){
+ appendWeakHome();
+ const demo=el('aside',null,'preview-demo',app);
+ el('p','確認専用：本番の学習記録と分離しています。',null,demo);
+ btn('サンプルの苦手問題3問を登録',()=>{
+   const map=window.WeakReview.catalog(data,Engine);
+   const round=['K040','H001','H014'].map(id=>map.get(id)).filter(Boolean);
+   const saved=Weak.record({id:History.id(),round,answers:new Map(round.map(q=>[q.id,!q.a]))});
+   if(!saved.ok){alert('サンプルを保存できませんでした。');return;}
+   home(true);
+ },'secondary',demo);
+}
+ const title=el('h2','分野別学習','section-title',app),grid=el('div',null,'study-grid',app);
+ const practice=[
+ ['recommended','間違いやすい問題','ランダム50問','wrong'],
+ ['motorcycle','二輪車問題','50問','bike'],
+ ['signs_markings','標識・標示','ランダム50問','sign'],
+ ['hazard_prediction','危険予測イラスト','25場面・75問','hazard']];
+ for(const [type,name,desc,symbol] of practice){const b=btn(null,()=>open(type),'study-card'+(type==='hazard_prediction'?' study-hazard':''),grid);b.dataset.quizType=type;icon(symbol,'icon-wrap '+symbol,b);const label=el('span',null,'label',b);el('span',name,'card-name',label);el('span',desc,'card-desc',label);el('span','›','card-arrow',b).setAttribute('aria-hidden','true');}
+ const exam=el('section',null,'exam-section',app);el('h2','模擬試験','section-title',exam);const exams=el('div',null,'exam-grid',exam);
+ for(const [type,label,n,min,pass,max] of [['karimen','仮免模擬試験',50,30,45,50],['honmen','本免模擬試験',105,50,90,100]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);el('span','›','exam-arrow',t).setAttribute('aria-hidden','true');const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,' / '+max+'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}}
+
+}
+function appendWeakHome(){
+ const w=Weak.read(),b=btn(null,showWeak,'history-home-card weak-home-card'+(w.ok&&w.total&&!w.active.length?' weak-done':''),app);b.dataset.action='weak-review';
+ const mark=el('span',null,'history-icon',b);mark.setAttribute('aria-hidden','true');mark.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="2"/></svg>';
+ const c=el('span',null,'history-home-copy',b);el('strong','苦手問題の復習',null,c);
+ el('small',!w.ok?'ブラウザの保存状態を確認':w.active.length?'未克服の問題 '+w.active.length+'問':w.total?'すべての苦手問題を克服しました！':'過去に間違えた問題を自動抽出',null,c);
+ el('span','›','history-arrow',b).setAttribute('aria-hidden','true');
+}
+function showWeak(){
+ stopTimer();state.finished=true;clear('weak');announce(weakConfig.label);
+ const top=el('div',null,'view-top',app);btn('‹ 問題メニュー',()=>home(true),'back-btn',top);el('span','個別復習','view-label',top);
+ const p=el('section',null,'panel setup weak-panel',app);el('h1','苦手問題の復習',null,p);
+ const w=Weak.read();
+ if(!w.ok){el('p','苦手問題を読み込めません。ブラウザの保存設定をご確認ください。','notice',p);return;}
+ el('p','未克服の問題','lead',p);const n=el('p',w.active.length,'weak-count',p);el('small','問',null,n);
+ el('p','克服した問題：'+w.mastered+'問','lead',p);
+ if(w.active.length){
+  const startWeak=limit=>{const latest=Weak.read();if(!latest.ok){alert('苦手問題を読み込めません。');return;}const subset=Weak.pick(latest.active,limit);if(!subset.length){showWeak();return;}start('weak_review','study',subset);};
+  btn('苦手問題を復習する（最大30問）',()=>startWeak(30),'primary full weak-start',p);
+  btn('間違いの多い問題から（最大10問）',()=>startWeak(10),'secondary full',p);
+  el('p','危険予測は場面ごとに3問出題します。','history-help',p);
+ }else{el('p',w.total?'すべての苦手問題を克服しました！':'学習を採点すると、実際に間違えた問題が自動で登録されます。','notice',p);btn('問題メニューへ',()=>home(true),'primary full',p);}
+ el('p','採点した学習で3回連続正解すると克服となります。再び間違えると再登録されます。未回答は登録せず、画像エラーのある回は記録を更新しません。','history-help',p);
+ el('p','苦手問題の復習結果は通常の得点・合格履歴には含めません。このブラウザ内に保存します。過去の学習記録からは現在の教材と一致する誤答のみ引き継ぎます。過去の正解回数は引き継げません。','history-help',p);
+ if(w.total)btn('苦手問題の記録をリセット',()=>{if(confirm('苦手問題と克服の記録を削除しますか？マイ学習記録は残ります。')){if(!Weak.reset().ok){alert('リセットできませんでした。');return;}showWeak();}},'weak-reset',p);
+}
+function showHistory(){if(!History)return;stopTimer();state.finished=true;clear('history');announce('マイ学習記録');History.render(app,{onHome:()=>home(true),data,engine:Engine});}
+function open(type){state.type=type;state.finished=true;stopTimer();clear('setup');const cfg=Engine.TYPES[type];announce(cfg.label);track('quiz_select',{quiz_type:type});
+ const v=el('div',null,'view-top',app);btn('‹ 問題メニュー',()=>home(true),'back-btn',v);el('span',type==='karimen'||type==='honmen'?'模擬試験':'分野別学習','view-label',v);
+ const panel=el('section',null,'panel setup',app);el('h1',cfg.label,null,panel);
+ let desc=type==='honmen'?'本番形式の問題をランダムに出題します。':type==='karimen'?'仮免学科試験の本番形式で練習します。':type==='hazard_prediction'?'イラストごとに3問の○×問題を解きます。':'ランダムに問題を出題します。';
+ el('p',desc,'lead',panel);
+ const stats=el('div',null,'setup-stats',panel);const max=type==='honmen'?100:type==='hazard_prediction'?50:50;let st=[['設問数',cfg.count+'問'],[cfg.minutes?'制限時間':'満点',cfg.minutes?cfg.minutes+'分':max+'点'],[cfg.pass===null?'場面数':'合格点',cfg.pass===null?'25場面':cfg.pass+(cfg.minutes?' / '+max:'')+'点']];for(const [l,v] of st){const s=el('div',null,'setup-stat',stats);el('small',l,null,s);el('strong',v,null,s);}
+ if(type==='honmen'){
+  el('p','文章・標識標示90問 × 1点 ＋ 危険予測5場面 × 2点（各場面3問すべて正解で2点）＝100点満点。','',panel);
+  el('p','本免700問の問題プールから、文章・標識標示90問を毎回ランダムに抽選します。','notice',panel);
+ }else if(type==='recommended'){el('p','100問の問題プールから毎回50問を抽選します。','notice',panel);}
+ else if(type==='signs_markings'){el('p',Engine.pool(data,type).filter(q=>q.enabled===true).length+'問の問題プールから毎回50問を抽選します。','notice',panel);}
+ else if(type==='hazard_prediction'){el('p','1場面の3問を全て正解すると2点、1問でも間違えると0点です。',null,panel);}
+ const b=btn(cfg.minutes?'模擬試験を開始（'+cfg.minutes+'分）':'テストを開始',()=>start(type,'exam'),'primary full'+(type==='honmen'?' green':''),panel);b.dataset.action='start-exam';const s=btn('学習モードを開始（解答ごとに解説）',()=>start(type,'study'),'secondary full',panel);s.style.marginTop='10px';s.dataset.action='start-study';
+}
+function start(type,mode,subset=null){
+ stopTimer();
+ try{state.round=subset||Engine.round(data,type);}catch(e){alert(e.message);return}
+ historyRoundId=History?History.id():null;
+ state.type=type;state.mode=mode;state.retry=!!subset;state.answers=new Map();state.pos=0;state.finished=false;state.submitted=false;state.failedImages=new Set();state.feedback=false;
+ const min=config(type).minutes;state.deadline=!state.retry&&mode==='exam'&&min?Date.now()+min*60000:0;
+ renderQuestion();if(state.deadline){state.timer=setInterval(updateTimer,250);updateTimer();}
+}
+function updateTimer(){if(state.finished||!state.deadline)return;const remain=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));const t=document.getElementById('timer');if(t){t.textContent='残り '+String(Math.floor(remain/60)).padStart(2,'0')+':'+String(remain%60).padStart(2,'0');t.classList.toggle('urgent',remain<60);}if(remain===0)finish(true);}
+function status(q){if(!state.answers.has(q.id))return '未回答';return '回答済み';}
+function picture(q,parent,active){
+ if(!q.image)return;
+ const img=el('img',null,q.kind==='hazard'?'hazard-image':'q-image',parent);img.alt=q.kind==='hazard'?'危険予測の状況イラスト':'問題の標識・標示等の画像';img.decoding='async';if(!active)img.loading='lazy';img.referrerPolicy='no-referrer';
+ const info=el('div','画像を読み込んでいます…','image-state',parent);if(active)active(false);
+ img.onload=()=>{if(active&&!img.isConnected)return;info.remove();if(active){state.failedImages.delete(q.id);active(true);}};
+ img.onerror=()=>{if(active&&!img.isConnected)return;if(active)state.failedImages.add(q.id);info.replaceChildren();info.className='image-state image-fail';el('p','画像を読み込めません。画像を確認できない問題は解答せず、再読み込みしてください。',null,info);btn('画像を再読み込み',()=>{info.textContent='再読み込み中…';if(active)active(false);img.src=q.image+(q.image.includes('?')?'&':'?')+'retry='+Date.now();},'secondary',info);if(active)active(false);};
+ img.src=q.image;
+}
+function selectAnswer(val,q){
+ if(state.finished||state.screen!=='quiz'||state.round[state.pos]?.id!==q.id)return;
+ const learn=state.mode==='study'||state.retry;if(learn&&state.answers.has(q.id))return;
+ state.answers.set(q.id,val);
+ if(learn){renderQuestion(false);}
+ else if(state.pos<state.round.length-1){state.pos++;renderQuestion();}
+ else {renderQuestion(false);}
+}
+function jump(pos){if(pos<0||pos>=state.round.length)return;state.pos=pos;renderQuestion();}
+function renderQuestion(scroll=true){
+ const previousScroll=scroll?0:app.scrollTop;clear('quiz',scroll);const q=state.round[state.pos],cfg=config(state.type),learn=state.mode==='study'||state.retry,answered=state.answers.size;
+ const v=el('div',null,'view-top',app);el('span',cfg.label,'view-label',v);btn('終了・メニューに戻る',()=>home(),'back-btn',v);
+ const p=el('section',null,'panel question-panel',app);const meta=el('div',null,'quiz-meta',p);el('strong',state.type==='weak_review'?'苦手問題の復習':state.retry?'誤答再テスト':learn?'学習モード':'テストモード',null,meta);if(state.deadline){const tm=el('span','残り --:--','time',meta);tm.id='timer';}
+ const pw=el('div',null,'progress-wrap',p),progress=el('progress',null,null,pw);progress.max=state.round.length;progress.value=answered;progress.setAttribute('aria-label','回答済み');el('span',answered+' / '+state.round.length+' 回答済み',null,pw);
+ el('p','第 '+(state.pos+1)+' 問 / '+state.round.length+' 問'+(q.kind==='hazard'?'　場面 '+q.sceneNumber+'・小問 '+q.itemNumber+'/3':''),'question-no',p);
+ const main=el('div',null,null,p);if(q.kind==='hazard')el('p',q.scenePrompt,'scene-prompt',main);
+ el('p',q.q,'question-text',main);
+ const choiceButtons=[];let imageReady=!q.image;
+ const refresh=()=>{for(const b of choiceButtons)b.disabled=!imageReady||(learn&&state.answers.has(q.id));};
+ picture(q,p,ok=>{imageReady=ok;refresh();});
+ if(learn&&state.answers.has(q.id)){const ok=state.answers.get(q.id)===q.a,box=el('div',null,'feedback '+(ok?'good':'bad'),p);el('h3',ok?'正解！':'不正解　正解：'+(q.a?'○':'×'),null,box);el('p',q.e,null,box);}
+ const nav=el('div',null,'nav-bar',p);
+ const prev=btn('‹ 前の問題',()=>jump(state.pos-1),'nav-btn',nav);prev.disabled=state.pos===0;
+ const select=el('select',null,null,nav);select.setAttribute('aria-label','問題番号へ移動');for(let i=0;i<state.round.length;i++){const item=state.round[i],o=el('option',(i+1)+'問目（'+status(item)+'）',null,select);o.value=String(i);}select.value=String(state.pos);select.addEventListener('change',()=>jump(Number(select.value)));
+ const next=btn(state.pos===state.round.length-1?'結果を見る':'次の問題 ›',()=>state.pos===state.round.length-1?finish(false):jump(state.pos+1),'nav-btn',nav);next.dataset.action='next';
+ if(state.pos===state.round.length-1||answered===state.round.length){const f=btn('採点する',()=>finish(false),'primary full',p);f.dataset.action='finish';f.style.marginTop='16px';}
+ const dock=el('div',null,'answer-dock',document.body);const inner=el('div',null,'dock-inner',dock);
+ for(const val of [true,false]){const b=btn(null,()=>selectAnswer(val,q),'answer-btn',inner);b.dataset.answer=val?'true':'false';b.append(document.createTextNode(val?'○':'×'));el('span',val?'正しい':'誤り',null,b);b.setAttribute('aria-label',val?'○：正しい':'×：誤り');b.setAttribute('aria-pressed',String(state.answers.get(q.id)===val));if(state.answers.get(q.id)===val){b.classList.add('selected');if(learn)b.classList.add(val===q.a?'good':'bad');}choiceButtons.push(b)}
+ refresh();updateTimer();if(!scroll)app.scrollTop=previousScroll;
+}
+function finish(timedOut=false){
+ if(state.finished)return;
+ const remain=state.round.length-state.answers.size;
+ if(!timedOut&&remain>0&&!confirm('未回答が'+remain+'問あります。採点しますか？'))return;
+ state.finished=true;stopTimer();const grade=Engine.evaluate(state.round,state.answers),hasImageErrors=state.failedImages.size>0,cfg=config(state.type),valid=remain===0&&!hasImageErrors;
+ let pass=state.retry?grade.score===grade.max:cfg.pass===null?null:grade.score>=cfg.pass;
+ // Retests and invalid image sessions must never inflate completion/pass metrics.
+ if(!state.retry&&!state.submitted&&!hasImageErrors&&(valid||timedOut)){
+  state.submitted=true;
+  const params={quiz_type:state.type,score:grade.score,max_score:grade.max,mode:state.mode,answered_count:grade.answered,total_questions:state.round.length,timed_out:timedOut};
+  if(!valid){if(timedOut)track('quiz_timeout',params);}
+  else if(state.type==='hazard_prediction')track('hazard_quiz_complete',{...params,quiz_type:'hazard',quiz_mode:state.mode,scene_count:grade.sceneCount});
+  else{track('quiz_complete',params);if(pass)track('quiz_pass',params);}
+ }
+ clear('result');const result=el('section',null,'panel result',app);el('h1','採点結果',null,result);const summary=el('div',null,'result-summary',result);
+ const label=hasImageErrors?'画像未表示あり・参考結果':state.retry?(pass?'復習クリア':'もう一度復習しましょう'):pass===null?'学習結果':pass?'合格':'不合格';el('h2',label,hasImageErrors?'fail':pass===true?'pass':pass===false?'fail':'',summary);
+ const score=el('p',null,'score',summary);score.append(document.createTextNode(grade.score));el('small',' / '+grade.max+'点',null,score);el('p','正答数 '+grade.correctItems+' / '+state.round.length+'問　｜　得点率 '+Math.round(grade.score/grade.max*100)+'%','result-meta',summary);
+ if(!state.retry&&cfg.pass!==null)el('p','合格ライン '+cfg.pass+'点'+(!pass?'　あと'+(cfg.pass-grade.score)+'点':''),'result-meta',summary);
+ if(timedOut)el('p','制限時間に達したため採点しました。','notice',summary);
+ if(remain)el('p','未回答 '+remain+'問は不正解として採点しています。','notice',summary);
+ if(hasImageErrors)el('p','表示できなかった画像があるため、この結果は参考です。通信環境を確認して最初からやり直してください。','notice',summary);
+ if(grade.sceneCount){const rr=el('div',null,'result-results',result);if(grade.textCount){const x=el('div',null,null,rr);el('span','文章・標識標示',null,x);el('strong',grade.textPoints+' / '+grade.textCount+'点',null,x);}const y=el('div',null,null,rr);el('span','危険予測（'+grade.sceneCorrect+'/'+grade.sceneCount+'場面正解）',null,y);el('strong',grade.scenePoints+' / '+(grade.sceneCount*2)+'点',null,y);}
+ if(Weak){
+  const w=Weak.record({id:historyRoundId,round:state.round,answers:state.answers,imageError:hasImageErrors});
+  const wb=el('div',null,'history-result '+(w.ok?'':'history-save-warning'),result);
+  el('span',w.ok?(hasImageErrors?'画像エラーのため苦手問題の記録は更新していません':'苦手問題：未克服 '+w.active.length+'問　｜　克服 '+w.mastered+'問'):'苦手問題の記録を保存できませんでした。',null,wb).setAttribute('role','status');
+  btn('苦手問題の復習を見る ›',showWeak,'history-link',wb);
+ }
+ if(History&&state.type!=='weak_review'){
+  const saved=History.record({id:historyRoundId,type:state.type,mode:state.mode,retry:state.retry,round:state.round,answers:state.answers,grade,timedOut,imageError:hasImageErrors,passLine:cfg.pass});
+  History.showResult(result,saved,showHistory);
+ }
+ const subset=Engine.retryItems(state.round,grade);
+ const addResultActions=position=>{
+  const actions=el('div',null,'button-row',result);actions.dataset.position=position;
+  if(subset.length){const r=btn('間違えた問題を再テスト（'+subset.length+'問）',()=>start(state.type,'study',subset),'primary',actions);r.dataset.action='retry';}
+  const n=btn(state.type==='weak_review'?'苦手問題の復習メニュー':'新しい問題に挑戦',()=>state.type==='weak_review'?showWeak():start(state.type,state.retry?'exam':state.mode),'secondary',actions);n.dataset.action='new-round';
+  const m=btn('問題メニューに戻る',()=>home(true),'secondary',actions);m.dataset.action='menu';
+ };
+ addResultActions('top');
+ const details=el('section',null,'result-details',result);el('h2','解説',null,details);const sceneWrong=new Set(grade.wrongScenes);
+ for(let i=0;i<state.round.length;i++){const q=state.round[i],val=state.answers.get(q.id),ok=val===q.a,box=el('details',null,'review-item',details);box.open=!ok;const title=el('summary','第'+(i+1)+'問'+(q.kind==='hazard'?'（場面'+q.sceneNumber+'・小問'+q.itemNumber+'）':'')+'　'+(ok?'○ 正解':val===undefined?'未回答':'× 不正解'),ok?'good-text':'bad-text',box);if(q.kind==='hazard'){el('p',q.scenePrompt,'scene-prompt',box);if(sceneWrong.has(q.sceneId))el('p','この場面は3問全正解していないため0点です。','bad-text',box);}
+ el('p',q.q,'review-q',box);if(q.image)picture(q,box);el('p','あなたの回答：'+(val===undefined?'未回答':val?'○':'×')+'　／　正解：'+(q.a?'○':'×'),ok?'review-answer good-text':'review-answer bad-text',box);el('p','解説：'+q.e,null,box);
+ }
+ addResultActions('bottom');
+}
+document.getElementById('home-link').addEventListener('click',()=>home());
+try{Engine.validateData(data);if(window.WeakReview&&History)Weak=window.WeakReview.make(data,Engine,History);analyticsInit();home(true);}catch(e){clear('error');el('h1','問題データを読み込めませんでした',null,app);el('p',e.message,null,app);}
+})();
+
+</script>
+</body>
+</html>
