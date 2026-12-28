@@ -1,10 +1,12 @@
 'use strict';
 (function(){
 const app=document.getElementById('app'),data=window.QUIZ_DATA,Engine=window.QuizEngine,History=window.StudyHistory;
-let historyRoundId=null,Weak=null,Coverage=null;
+let historyRoundId=null,Weak=null;
+const Coverage={};
+const examLabel=type=>type==='karimen'?'仮免':'本免';
 const weakConfig={label:"苦手問題の復習",pass:null,minutes:0};
 const config=type=>type==="weak_review"?weakConfig:Engine.TYPES[type];
-const state={screen:'home',type:null,mode:'exam',round:[],answers:new Map(),pos:0,retry:false,finished:true,deadline:0,timer:null,submitted:false,failedImages:new Set(),feedback:false,honmenDraw:'priority',coverageSaveFailed:false};
+const state={screen:'home',type:null,mode:'exam',round:[],answers:new Map(),pos:0,retry:false,finished:true,deadline:0,timer:null,submitted:false,failedImages:new Set(),feedback:false,drawMethod:'priority',coverageSaveFailed:new Set()};
 const ANALYTICS_ACTIVE=true;
 const GA_ID='G-SXPTJ0D324';
 const SVG={
@@ -22,7 +24,7 @@ function announce(title){document.title=title+'｜村上中央自動車学校';}
 function analyticsInit(){if(!ANALYTICS_ACTIVE)return;window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};const scr=document.createElement('script');scr.async=true;scr.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.append(scr);window.gtag('js',new Date());window.gtag('config',GA_ID);}
 function track(name,params){if(ANALYTICS_ACTIVE&&typeof window.gtag==='function')window.gtag('event',name,params);}
 function stopTimer(){clearInterval(state.timer);state.timer=null;}
-function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!confirm('現在の試験を終了して問題メニューに戻りますか？採点結果は保存されません。本免問題の回答済み進捗は残ります。'))return;stopTimer();state.finished=true;clear('home');announce('学科試験対策アプリ');const h=el('div',null,'home-head',app);const copy=el('div',null,null,h);el('h1','学科試験対策アプリ',null,copy);el('p','村上中央自動車学校',null,copy);
+function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!confirm('現在の試験を終了して問題メニューに戻りますか？採点結果は保存されません。仮免・本免問題の回答済み進捗は残ります。'))return;stopTimer();state.finished=true;clear('home');announce('学科試験対策アプリ');const h=el('div',null,'home-head',app);const copy=el('div',null,null,h);el('h1','学科試験対策アプリ',null,copy);el('p','村上中央自動車学校',null,copy);
  if(History)History.appendHome(app,showHistory);
  if(Weak)appendWeakHome();
  const title=el('h2','分野別学習','section-title',app),grid=el('div',null,'study-grid',app);
@@ -33,22 +35,22 @@ function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!c
  ['hazard_prediction','危険予測イラスト','25場面・75問','hazard']];
  for(const [type,name,desc,symbol] of practice){const b=btn(null,()=>open(type),'study-card'+(type==='hazard_prediction'?' study-hazard':''),grid);b.dataset.quizType=type;icon(symbol,'icon-wrap '+symbol,b);const label=el('span',null,'label',b);el('span',name,'card-name',label);el('span',desc,'card-desc',label);el('span','›','card-arrow',b).setAttribute('aria-hidden','true');}
  const exam=el('section',null,'exam-section',app);el('h2','模擬試験','section-title',exam);const exams=el('div',null,'exam-grid',exam);
- for(const [type,label,n,min,pass,max] of [['karimen','仮免模擬試験',50,30,45,50],['honmen','本免模擬試験',105,50,90,100]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);el('span','›','exam-arrow',t).setAttribute('aria-hidden','true');const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,' / '+max+'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}if(type==='honmen'&&Coverage)appendCoverage(b,true);}
+ for(const [type,label,n,min,pass,max] of [['karimen','仮免模擬試験',50,30,45,50],['honmen','本免模擬試験',105,50,90,100]]){const b=btn(null,()=>open(type),'exam-card '+type,exams);b.dataset.quizType=type;const t=el('span',null,'exam-top',b);icon('exam','exam-symbol',t);el('span',label,'exam-name',t);el('span','›','exam-arrow',t).setAttribute('aria-hidden','true');const stats=el('span',null,'exam-stats',b);for(const [l,v,u]of [['問題数',n,'問'],['制限時間',min,'分'],['合格点',pass,' / '+max+'点']]){const st=el('span',null,'stat',stats);el('span',l,'stat-label',st);el('strong',v,null,st);el('small',u,null,st);}if(Coverage[type])appendCoverage(b,type,true);}
  
 }
-function appendCoverage(parent,compact=false,failed=false){
- const c=Coverage.read(),box=el(compact?'span':'div',null,compact?'coverage-mini':'coverage-panel',parent);
- if(!c.ok||failed){el(compact?'span':'p','本免学習進捗を'+(failed?'保存':'表示')+'できません。ブラウザの保存設定をご確認ください。'+(!c.ok?' 未回答優先は利用できないため、通常ランダム出題になります。':''),'coverage-warning',box);if(!c.ok)return;}
- const row=el('span',null,'coverage-row',box);el('span','本免学習進捗',null,row);
+function appendCoverage(parent,type,compact=false,failed=false){
+ const label=examLabel(type),c=Coverage[type].read(),box=el(compact?'span':'div',null,compact?'coverage-mini':'coverage-panel',parent);
+ if(!c.ok||failed){el(compact?'span':'p',label+'学習進捗を'+(failed?'保存':'表示')+'できません。ブラウザの保存設定をご確認ください。'+(!c.ok?' 未回答優先は利用できないため、通常ランダム出題になります。':''),'coverage-warning',box);if(!c.ok)return;}
+ const row=el('span',null,'coverage-row',box);el('span',label+'学習進捗',null,row);
  el('strong',c.count+' / '+c.total+'問',null,row);
- const bar=el('progress',null,'coverage-bar',box);bar.max=c.total;bar.value=c.count;bar.setAttribute('aria-label','本免問題の回答済み数');
+ const bar=el('progress',null,'coverage-bar',box);bar.max=c.total;bar.value=c.count;bar.setAttribute('aria-label',label+'問題の回答済み数');
  if(!compact)el('p',c.remaining===0?'全問学習済み！ 次回は通常のランダム出題です。':'未回答 '+c.remaining+'問　｜　'+Math.floor(c.count/c.total*100)+'%','coverage-meta',box);
 }
-function appendDrawChoice(panel){
+function appendDrawChoice(panel,type){
  const field=el('fieldset',null,'coverage-choice',panel);el('legend','出題方法',null,field);
- for(const [value,label,desc] of [['priority','未回答問題を優先','全700問を効率よく学習'],['random','通常ランダム','本番に近いランダム出題']]){
-  const lab=el('label',null,'coverage-option',field),input=el('input',null,null,lab);input.type='radio';input.name='honmen-draw';input.value=value;input.checked=state.honmenDraw===value;
-  input.addEventListener('change',()=>{if(input.checked)state.honmenDraw=value;});
+ for(const [value,label,desc] of [['priority','未回答問題を優先','全'+Engine.TYPES[type].pool+'問を効率よく学習'],['random','通常ランダム','本番に近いランダム出題']]){
+  const lab=el('label',null,'coverage-option',field),input=el('input',null,null,lab);input.type='radio';input.name='exam-draw';input.value=value;input.checked=state.drawMethod===value;
+  input.addEventListener('change',()=>{if(input.checked)state.drawMethod=value;});
   const copy=el('span',null,null,lab);el('strong',label,null,copy);el('small',desc,null,copy);
  }
 }
@@ -78,16 +80,16 @@ function showWeak(){
  if(w.total)btn('苦手問題の記録をリセット',()=>{if(confirm('苦手問題と克服の記録を削除しますか？マイ学習記録は残ります。')){if(!Weak.reset().ok){alert('リセットできませんでした。');return;}showWeak();}},'weak-reset',p);
 }
 function showHistory(){if(!History)return;stopTimer();state.finished=true;clear('history');announce('マイ学習記録');History.render(app,{onHome:()=>home(true),data,engine:Engine});}
-function open(type){state.type=type;state.honmenDraw='priority';state.finished=true;stopTimer();clear('setup');const cfg=Engine.TYPES[type];announce(cfg.label);track('quiz_select',{quiz_type:type});
+function open(type){state.type=type;state.drawMethod='priority';state.finished=true;stopTimer();clear('setup');const cfg=Engine.TYPES[type];announce(cfg.label);track('quiz_select',{quiz_type:type});
  const v=el('div',null,'view-top',app);btn('‹ 問題メニュー',()=>home(true),'back-btn',v);el('span',type==='karimen'||type==='honmen'?'模擬試験':'分野別学習','view-label',v);
  const panel=el('section',null,'panel setup',app);el('h1',cfg.label,null,panel);
  let desc=type==='honmen'?'本番形式の問題で学習します。':type==='karimen'?'仮免学科試験の本番形式で練習します。':type==='hazard_prediction'?'イラストごとに3問の○×問題を解きます。':'ランダムに問題を出題します。';
  el('p',desc,'lead',panel);
  const stats=el('div',null,'setup-stats',panel);const max=type==='honmen'?100:type==='hazard_prediction'?50:50;let st=[['設問数',cfg.count+'問'],[cfg.minutes?'制限時間':'満点',cfg.minutes?cfg.minutes+'分':max+'点'],[cfg.pass===null?'場面数':'合格点',cfg.pass===null?'25場面':cfg.pass+(cfg.minutes?' / '+max:'')+'点']];for(const [l,v] of st){const s=el('div',null,'setup-stat',stats);el('small',l,null,s);el('strong',v,null,s);}
- if(type==='honmen'){
-  el('p','文章・標識標示90問 × 1点 ＋ 危険予測5場面 × 2点（各場面3問すべて正解で2点）＝100点満点。','',panel);
-  if(Coverage){appendCoverage(panel);appendDrawChoice(panel);el('p','回答した本免問題を正誤に関係なく記録します。分野別学習の共通問題も含み、このブラウザ内に保存します。全問学習後は通常ランダムに切り替わります。','history-help',panel);el('p','以前の学習履歴からは確認できる誤答のみ引き継ぎます。過去の正解問題は記録されていないため対象外です。','history-help',panel);}
-  else el('p','本免700問の問題プールから、文章・標識標示90問を毎回ランダムに抽選します。','notice',panel);
+ if(type==='honmen')el('p','文章・標識標示90問 × 1点 ＋ 危険予測5場面 × 2点（各場面3問すべて正解で2点）＝100点満点。','',panel);
+ if(type==='honmen'||type==='karimen'){
+  if(Coverage[type]){appendCoverage(panel,type);appendDrawChoice(panel,type);el('p','回答した'+examLabel(type)+'問題を正誤に関係なく記録します。'+(type==='honmen'?'分野別学習の共通問題も含み、':'')+'このブラウザ内に保存します。全問学習後は通常ランダムに切り替わります。','history-help',panel);el('p','以前の学習履歴からは確認できる誤答のみ引き継ぎます。過去の正解問題は記録されていないため対象外です。','history-help',panel);}
+  else el('p',examLabel(type)+cfg.pool+'問の問題プールから、文章・標識標示'+(type==='honmen'?90:50)+'問を毎回ランダムに抽選します。','notice',panel);
  }else if(type==='recommended'){el('p','100問の問題プールから毎回50問を抽選します。','notice',panel);}
  else if(type==='signs_markings'){el('p',Engine.pool(data,type).filter(q=>q.enabled===true).length+'問の問題プールから毎回50問を抽選します。','notice',panel);}
  else if(type==='hazard_prediction'){el('p','1場面の3問を全て正解すると2点、1問でも間違えると0点です。',null,panel);}
@@ -96,11 +98,11 @@ function open(type){state.type=type;state.honmenDraw='priority';state.finished=t
 function start(type,mode,subset=null){
  stopTimer();
  try{
-  const c=!subset&&type==='honmen'&&state.honmenDraw==='priority'&&Coverage?Coverage.read():null;
+  const c=!subset&&state.drawMethod==='priority'&&Coverage[type]?Coverage[type].read():null;
   state.round=subset||Engine.round(data,type,Math.random,c?.ok?c.seen:null);
  }catch(e){alert(e.message);return}
  historyRoundId=History?History.id():null;
- state.type=type;state.mode=mode;state.retry=!!subset;state.answers=new Map();state.pos=0;state.finished=false;state.submitted=false;state.failedImages=new Set();state.feedback=false;state.coverageSaveFailed=false;
+ state.type=type;state.mode=mode;state.retry=!!subset;state.answers=new Map();state.pos=0;state.finished=false;state.submitted=false;state.failedImages=new Set();state.feedback=false;state.coverageSaveFailed=new Set();
  const min=config(type).minutes;state.deadline=!state.retry&&mode==='exam'&&min?Date.now()+min*60000:0;
  renderQuestion();if(state.deadline){state.timer=setInterval(updateTimer,250);updateTimer();}
 }
@@ -118,7 +120,7 @@ function selectAnswer(val,q){
  if(state.finished||state.screen!=='quiz'||state.round[state.pos]?.id!==q.id)return;
  const learn=state.mode==='study'||state.retry;if(learn&&state.answers.has(q.id))return;
  state.answers.set(q.id,val);
- if(Coverage&&Coverage.includes(q)&&!Coverage.record(q).ok)state.coverageSaveFailed=true;
+ for(const [type,progress] of Object.entries(Coverage)){if(progress.includes(q)&&!progress.record(q).ok)state.coverageSaveFailed.add(type);}
  if(learn){renderQuestion(false);}
  else if(state.pos<state.round.length-1){state.pos++;renderQuestion();}
  else {renderQuestion(false);}
@@ -167,7 +169,7 @@ function finish(timedOut=false){
  if(remain)el('p','未回答 '+remain+'問は不正解として採点しています。','notice',summary);
  if(hasImageErrors)el('p','表示できなかった画像があるため、この結果は参考です。通信環境を確認して最初からやり直してください。','notice',summary);
  if(grade.sceneCount){const rr=el('div',null,'result-results',result);if(grade.textCount){const x=el('div',null,null,rr);el('span','文章・標識標示',null,x);el('strong',grade.textPoints+' / '+grade.textCount+'点',null,x);}const y=el('div',null,null,rr);el('span','危険予測（'+grade.sceneCorrect+'/'+grade.sceneCount+'場面正解）',null,y);el('strong',grade.scenePoints+' / '+(grade.sceneCount*2)+'点',null,y);}
- if(Coverage&&(state.type==='honmen'||state.round.some(q=>Coverage.includes(q)&&state.answers.has(q.id))))appendCoverage(result,false,state.coverageSaveFailed);
+ for(const [type,progress] of Object.entries(Coverage)){if(state.type===type||state.round.some(q=>progress.includes(q)&&state.answers.has(q.id)))appendCoverage(result,type,false,state.coverageSaveFailed.has(type));}
  if(Weak){
   const w=Weak.record({id:historyRoundId,round:state.round,answers:state.answers,imageError:hasImageErrors});
   const wb=el('div',null,'history-result '+(w.ok?'':'history-save-warning'),result);
@@ -193,5 +195,5 @@ function finish(timedOut=false){
  addResultActions('bottom');
 }
 document.getElementById('home-link').addEventListener('click',()=>home());
-try{Engine.validateData(data);if(window.HonmenProgress&&History)Coverage=window.HonmenProgress.make(data,History);if(window.WeakReview&&History)Weak=window.WeakReview.make(data,Engine,History);analyticsInit();home(true);}catch(e){clear('error');el('h1','問題データを読み込めませんでした',null,app);el('p',e.message,null,app);}
+try{Engine.validateData(data);if(window.HonmenProgress&&History){Coverage.honmen=window.HonmenProgress.make(data,History);if(window.HonmenProgress.makeKarimen)Coverage.karimen=window.HonmenProgress.makeKarimen(data,History);}if(window.WeakReview&&History)Weak=window.WeakReview.make(data,Engine,History);analyticsInit();home(true);}catch(e){clear('error');el('h1','問題データを読み込めませんでした',null,app);el('p',e.message,null,app);}
 })();
