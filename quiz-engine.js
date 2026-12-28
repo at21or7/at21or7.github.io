@@ -55,7 +55,7 @@ function round(data,t,rng=Math.random,seenIds=null){
   }
   chosen=sampleWithAvoid(available,50,pairs,rng);
  }else{
-  chosen=t==='recommended'?sampleWithAvoid(available,50,data.avoidPairs,rng):shuffle(available,rng).slice(0,50);
+  chosen=t==='karimen'?sampleWithAvoid(available,50,[],rng,seenIds):t==='recommended'?sampleWithAvoid(available,50,data.avoidPairs,rng):shuffle(available,rng).slice(0,50);
  }
  return chosen.map(standard);
 }
