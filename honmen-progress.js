@@ -1,14 +1,16 @@
-/* 本免700問の回答済み進捗。ブラウザ内のみ保存し、得点・苦手記録とは独立。 */
+/* 本免700問・仮免300問の回答済み進捗。各試験のブラウザ内保存を独立して管理。 */
 (function(root,factory){
  const api=factory(root);
  if(typeof module==='object'&&module.exports)module.exports=api;else root.HonmenProgress=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(root){
 'use strict';
-const KEY='murakami-ds:honmen-progress:v1',VERSION=1;
+const KEY='murakami-ds:honmen-progress:v1',KARIMEN_KEY='murakami-ds:karimen-progress:v1',VERSION=1;
 const validHash=x=>typeof x==='string'&&/^[0-9a-f]{8}$/.test(x);
-function make(data,History,storageGetter=()=>root.localStorage){
+function makeFor(type,data,History,storageGetter=()=>root.localStorage){
+ const key=type==='karimen'?KARIMEN_KEY:KEY;
+ const label=type==='karimen'?'仮免':'本免';
  const get=typeof storageGetter==='function'?storageGetter:()=>storageGetter;
- const questions=data.honmen.filter(q=>q.enabled===true);
+ const questions=data[type].filter(q=>q.enabled===true);
  const byId=new Map(questions.map(q=>[q.id,q])),hashes=new Map(questions.map(q=>[q.id,History.questionHash(q)]));
  const compatible=(id,hash)=>hashes.get(id)===hash||History.isCompatibleQuestionHash(byId.get(id),hash,data.historyCompatibility);
  function seed(){
@@ -23,9 +25,9 @@ function make(data,History,storageGetter=()=>root.localStorage){
  function parse(raw){
   if(raw===null)return seed();
   const d=JSON.parse(raw);
-  if(!d||d.version!==VERSION||!d.records||typeof d.records!=='object'||Array.isArray(d.records))throw Error('本免学習進捗の形式が不正です。');
+  if(!d||d.version!==VERSION||!d.records||typeof d.records!=='object'||Array.isArray(d.records))throw Error(label+'学習進捗の形式が不正です。');
   const records=Object.create(null);
-  for(const [id,hash] of Object.entries(d.records)){if(!validHash(hash))throw Error('本免学習進捗の形式が不正です。');records[id]=hash;}
+  for(const [id,hash] of Object.entries(d.records)){if(!validHash(hash))throw Error(label+'学習進捗の形式が不正です。');records[id]=hash;}
   return records;
  }
  function summarize(records){
@@ -35,21 +37,23 @@ function make(data,History,storageGetter=()=>root.localStorage){
  }
  function failure(e){return {ok:false,seen:new Set(),count:0,total:questions.length,remaining:questions.length,error:String(e.message||e)};}
  return {
-  read(){try{return summarize(parse(get().getItem(KEY)));}catch(e){return failure(e);}},
+  read(){try{return summarize(parse(get().getItem(key)));}catch(e){return failure(e);}},
   includes(q){return !!q&&byId.has(q.id);},
   record(q){
    if(!q||!byId.has(q.id))return {ok:true,ignored:true};
    try{
     const hash=History.questionHash(q);
     if(hash!==hashes.get(q.id))return {ok:true,ignored:true};
-    const storage=get(),raw=storage.getItem(KEY),records=parse(raw);
+    const storage=get(),raw=storage.getItem(key),records=parse(raw);
     if(raw!==null&&records[q.id]===hash)return {ok:true};
     records[q.id]=hash;
-    storage.setItem(KEY,JSON.stringify({version:VERSION,records}));
+    storage.setItem(key,JSON.stringify({version:VERSION,records}));
     return {ok:true};
    }catch(e){return failure(e);}
   }
  };
 }
-return {KEY,make};
+function make(data,History,storageGetter){return makeFor('honmen',data,History,storageGetter);}
+function makeKarimen(data,History,storageGetter){return makeFor('karimen',data,History,storageGetter);}
+return {KEY,KARIMEN_KEY,make,makeKarimen};
 });
