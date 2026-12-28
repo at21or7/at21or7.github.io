@@ -167,5 +167,5 @@ function render(parent,{onHome,data,engine}){
  }
  draw();
 }
-return {KEY,LIMIT,TYPES,createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,id,appendHome,showResult,render};
+return {KEY,LIMIT,TYPES,read:()=>store.read(),createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,id,appendHome,showResult,render};
 });
