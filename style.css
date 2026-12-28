@@ -113,3 +113,25 @@ body.quiz-open{height:100vh;height:100dvh;display:flex;flex-direction:column;ove
  .quiz-open .nav-btn{font-size:12px;padding-left:5px;padding-right:5px}
  .quiz-open .nav-bar select{font-size:12px}
 }
+
+/* 本免700問の回答済み進捗 */
+.coverage-mini,.coverage-panel{display:block;min-width:0;background:#edf8f3;border:1px solid #c9e5d7;border-radius:10px;color:#185d47;padding:10px 12px;text-align:left}
+.coverage-mini{margin-top:12px}
+.coverage-panel{margin:16px 0;padding:14px 16px}
+.coverage-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.coverage-row strong{font-size:16px;color:#166348;font-variant-numeric:tabular-nums;white-space:nowrap}
+.coverage-bar{display:block;appearance:none;-webkit-appearance:none;width:100%;height:8px;border:0;border-radius:99px;background:#d1e7dc;overflow:hidden;margin:8px 0 0;accent-color:#22825e}
+.coverage-bar::-webkit-progress-bar{background:#d1e7dc;border-radius:99px}
+.coverage-bar::-webkit-progress-value{background:#22825e;border-radius:99px}
+.coverage-bar::-moz-progress-bar{background:#22825e;border-radius:99px}
+.coverage-panel .coverage-meta{font-size:13px;color:#185d47;margin:7px 0 0}
+.coverage-warning{display:block;color:#9a4b16;font-size:13px;overflow-wrap:anywhere;margin:0}
+.coverage-choice{border:0;margin:19px 0 0;padding:0;min-width:0}
+.coverage-choice legend{font-weight:700;color:#233e5a;margin-bottom:8px;padding:0}
+.coverage-option{display:flex;gap:12px;align-items:center;border:1px solid #d3dce6;background:#fff;border-radius:10px;padding:12px;margin:0 0 8px;cursor:pointer}
+.coverage-option:has(input:checked){border-color:#24835f;background:#f0faf5}
+.coverage-option input{width:20px;height:20px;flex:none;accent-color:#22825e;margin:0}
+.coverage-option strong,.coverage-option small{display:block;line-height:1.5}
+.coverage-option strong{font-size:15px;color:#23425c}
+.coverage-option small{font-size:12px;color:#52677a}
+@media(max-width:355px){.coverage-mini{padding:8px}.coverage-row{font-size:12px}.coverage-row strong{font-size:14px}}
