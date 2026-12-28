@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict');
+const W=require('./weak-review.js'),H=require('./study-history.js'),E=require('./quiz-engine.js');
+global.window=global;require('./data.js');require('./sign-questions.js');const d=global.QUIZ_DATA;E.validateData(d);
+const map=W.catalog(d,E),q=map.get('K040'),hz=[...map.values()].find(q=>q.kind==='hazard');
+assert.equal(q.a,false);assert.equal(map.size,1175);
+const mem=new Map(),storage={getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,v)};
+const s=W.createStore(()=>storage,H.questionHash);
+const old={ok:true,records:[{id:'old',date:1,imageError:false,wrong:[[q.id,true,H.questionHash(q)],[hz.id,null,H.questionHash(hz)]]}]};
+assert.equal(s.read(map,old).active.length,1);
+function rec(id,question,val,extra={}){return s.record(map,old,{id,round:[question],answers:new Map([[question.id,val]]),...extra});}
+assert.equal(rec('one',q,false).active[0][1].streak,1);
+assert.equal(rec('one',q,false).active[0][1].streak,1);
+assert.equal(rec('two',q,false).active[0][1].streak,2);
+assert.equal(rec('three',q,false).mastered,1);
+assert.equal(rec('four',q,true).active.length,1);
+assert.equal(rec('imagefail',q,false,{imageError:true}).active[0][1].streak,0);
+assert.equal(rec('skip',q,undefined).active[0][1].wrong,2);
+let v=rec('hazard',hz,!hz.a);
+assert.equal(v.active.length,2);
+const picked=W.pick(map,v.active,10);assert.equal(picked.length,4);
+const group=picked.filter(x=>x.kind==='hazard');assert.equal(group.length,3);assert.equal(E.evaluate(picked,new Map(picked.map(x=>[x.id,x.a]))).score,3);
+const modified=new Map(map);modified.set(q.id,{...q,e:'変更'});assert.equal(s.read(modified,old).active.length,1);
+assert.equal(s.reset().ok,true);assert.equal(s.read(map,old).total,0);
+const invalid=W.createStore(()=>({getItem:()=>'{broken',setItem:()=>{throw Error('overwrite')}}),H.questionHash);assert.equal(invalid.read(map,old).ok,false);
+const empty=W.createStore(()=>({getItem:()=>null,setItem:()=>{throw Error('blocked')}}),H.questionHash);assert.equal(empty.read(map,old).ok,false);
+console.log('weak review tests passed');
