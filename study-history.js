@@ -18,6 +18,15 @@ function questionHash(q){
  for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619);}
  return (hash>>>0).toString(16).padStart(8,'0');
 }
+// 正誤・画像を変えずに校正した教材だけ、公開時に承認済みの旧照合値を受け入れる。
+function isCompatibleQuestionHash(q,savedHash,compatibility){
+ if(!q||typeof savedHash!=='string')return false;
+ const current=questionHash(q);
+ if(savedHash===current)return true;
+ if(!compatibility||!Object.prototype.hasOwnProperty.call(compatibility,q.id))return false;
+ const pair=compatibility[q.id];
+ return Array.isArray(pair)&&pair.length===2&&pair[0]===savedHash&&pair[1]===current;
+}
 function id(){
  try{if(root.crypto?.randomUUID)return root.crypto.randomUUID();}catch(_){}
  return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);
@@ -158,7 +167,8 @@ function render(parent,{onHome,data,engine}){
   }catch(_){}
   for(const [qid,value,hash] of r.wrong){
    const q=map.get(qid),item=el('details',null,'review-item history-wrong',p);el('summary',qid+'　'+(value===null?'未回答':'× 不正解'),'bad-text',item);
-   if(!q||questionHash(q)!==hash){el('p','教材が更新されたため、受験時の問題文を表示できません。問題ID：'+qid,null,item);continue;}
+   if(!q||!isCompatibleQuestionHash(q,hash,data.historyCompatibility)){el('p','教材が更新されたため、受験時の問題文を表示できません。問題ID：'+qid,null,item);continue;}
+   if(questionHash(q)!==hash)el('p','校正後の問題文・解説を表示しています。受験時の得点・正誤判定は変更していません。','history-help',item);
    if(q.scenePrompt)el('p',q.scenePrompt,'scene-prompt',item);el('p',q.q,'review-q',item);
    if(q.image){const img=el('img',null,q.kind==='hazard'?'hazard-image':'q-image',item);img.src=q.image;img.alt='問題の画像';img.loading='lazy';}
    el('p','あなたの回答：'+(value===null?'未回答':value?'○':'×')+'　／　正解：'+(q.a?'○':'×'),'review-answer bad-text',item);
@@ -167,5 +177,5 @@ function render(parent,{onHome,data,engine}){
  }
  draw();
 }
-return {KEY,LIMIT,TYPES,read:()=>store.read(),createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,id,appendHome,showResult,render};
+return {KEY,LIMIT,TYPES,read:()=>store.read(),createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,isCompatibleQuestionHash,id,appendHome,showResult,render};
 });

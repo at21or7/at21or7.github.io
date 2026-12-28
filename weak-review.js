@@ -31,10 +31,18 @@ function note(d,q,value,hash,date){
  if(value!==q.a){d.entries[q.id]={hash:current,wrong:(e?.wrong||0)+1,streak:0,last:date};}
  else if(e&&e.streak<TARGET){e.streak++;e.last=date;}
 }
-function createStore(getStorage,hash){
+function createStore(getStorage,hash,compatible=(q,savedHash)=>hash(q)===savedHash){
  function readOrSeed(map,history){
   const storage=getStorage(),existing=parse(storage.getItem(KEY));
-  if(existing!==null)return {storage,d:existing};
+  if(existing!==null){
+   // 校正で正誤条件が変わらないと確認した問題だけ照合値を引き継ぐ。
+   // 読み込み時には端末の保存データを書き換えず、次回の採点保存時に反映する。
+   for(const [id,entry] of Object.entries(existing.entries)){
+    const q=map.get(id);
+    if(q&&compatible(q,entry.hash))entry.hash=hash(q);
+   }
+   return {storage,d:existing};
+  }
   const d=blank();
   // 旧履歴に正解した設問のIDは無い。実際に誤答した設問だけ引き継ぐ。
   if(history&&!history.ok)throw Error('既存の学習記録を読み込めません。');
@@ -42,7 +50,7 @@ function createStore(getStorage,hash){
    if(r.imageError)continue;
    for(const [id,value,savedHash] of r.wrong){
     const q=map.get(id);
-    if(q&&typeof value==='boolean'&&value!==q.a&&hash(q)===savedHash)note(d,q,value,hash,r.date);
+    if(q&&typeof value==='boolean'&&value!==q.a&&compatible(q,savedHash))note(d,q,value,hash,r.date);
    }
   }
   d.processed=(history?.records||[]).slice(0,500).map(r=>r.id);
@@ -92,7 +100,8 @@ function pick(map,active,limit=MAX){
  return out;
 }
 function make(data,engine,history){
- const map=catalog(data,engine),store=createStore(()=>root.localStorage,history.questionHash);
+ const map=catalog(data,engine),store=createStore(()=>root.localStorage,history.questionHash,
+  (q,savedHash)=>history.isCompatibleQuestionHash?history.isCompatibleQuestionHash(q,savedHash,data.historyCompatibility):history.questionHash(q)===savedHash);
  const previous=()=>history.read();
  return {read:()=>store.read(map,previous()),record:payload=>store.record(map,previous(),payload),reset:()=>store.reset(),pick:(active,limit)=>pick(map,active,limit)};
 }
