@@ -18,20 +18,26 @@ function pool(d,t){
  if(t==='honmen')return d.honmen;
  throw Error('不明な出題モード');
 }
-function sampleWithAvoid(items,n,pairs,rng=Math.random){
+function sampleWithAvoid(items,n,pairs,rng=Math.random,seenIds=null){
  if(items.length<n)throw Error('利用できる問題数が足りません。');
  const neighbor=new Map();for(const [a,b] of pairs){if(!neighbor.has(a))neighbor.set(a,new Set());if(!neighbor.has(b))neighbor.set(b,new Set());neighbor.get(a).add(b);neighbor.get(b).add(a);}
- for(let tries=0;tries<50;tries++){const out=[],banned=new Set();for(const q of shuffle(items,rng)){if(banned.has(q.id))continue;out.push(q);for(const x of neighbor.get(q.id)||[])banned.add(x);if(out.length===n)return out;}}
+ for(let tries=0;tries<50;tries++){
+  const out=[],banned=new Set(),shuffled=shuffle(items,rng);
+  // 学習済みかどうかを問わず同一回の類似問題を避け、未回答を先に選ぶ。
+  const prioritize=seenIds&&shuffled.some(q=>!seenIds.has(q.id));
+  const ordered=prioritize?shuffled.filter(q=>!seenIds.has(q.id)).concat(shuffled.filter(q=>seenIds.has(q.id))):shuffled;
+  for(const q of ordered){if(banned.has(q.id))continue;out.push(q);for(const x of neighbor.get(q.id)||[])banned.add(x);if(out.length===n)return prioritize?shuffle(out,rng):out;}
+ }
  throw Error('類似問題の重複回避条件で抽選できませんでした。再度お試しください。');
 }
 function flatten(scenes){return scenes.flatMap((s,i)=>s.items.map((q,j)=>({...q,kind:'hazard',image:s.image,sceneId:s.id,sceneTitle:s.title,scenePrompt:s.prompt,sceneNumber:i+1,itemNumber:j+1})));}
 function standard(q){return {...q,kind:'text'};}
-function round(data,t,rng=Math.random){
+function round(data,t,rng=Math.random,seenIds=null){
  const type=TYPES[t];if(!type)throw Error('不明な出題モード');
  if(t==='hazard_prediction')return flatten(shuffle(data.hazard,rng));
  let available=pool(data,t).filter(q=>q.enabled===true);
  if(t==='honmen'){
-  const picked=sampleWithAvoid(available,90,data.avoidPairs,rng).map(standard);
+  const picked=sampleWithAvoid(available,90,data.avoidPairs,rng,seenIds).map(standard);
   return picked.concat(flatten(shuffle(data.hazard,rng).slice(0,5)));
  }
  if(available.length<50)throw Error('利用できる問題が50問未満です。画像・校内確認の状況をご確認ください。');
