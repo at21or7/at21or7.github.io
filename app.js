@@ -25,7 +25,7 @@ function analyticsInit(){if(!ANALYTICS_ACTIVE)return;window.dataLayer=window.dat
 function track(name,params){if(ANALYTICS_ACTIVE&&typeof window.gtag==='function')window.gtag('event',name,params);}
 function stopTimer(){clearInterval(state.timer);state.timer=null;}
 function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!confirm('現在の試験を終了して問題メニューに戻りますか？採点結果は保存されません。仮免・本免問題の回答済み進捗は残ります。'))return;stopTimer();state.finished=true;clear('home');announce('学科試験対策アプリ');const h=el('div',null,'home-head',app);const copy=el('div',null,null,h);el('h1','学科試験対策アプリ',null,copy);el('p','村上中央自動車学校',null,copy);
- if(History)History.appendHome(app,showHistory);
+ if(History)History.appendHome(app,showHistory,History.checkStorage());
  if(Weak)appendWeakHome();
  const title=el('h2','分野別学習','section-title',app),grid=el('div',null,'study-grid',app);
  const practice=[
@@ -40,16 +40,16 @@ function home(force=false){if(!force&&state.screen==='quiz'&&!state.finished&&!c
 }
 function appendCoverage(parent,type,compact=false,failed=false){
  const label=examLabel(type),c=Coverage[type].read(),box=el(compact?'span':'div',null,compact?'coverage-mini':'coverage-panel',parent);
- if(!c.ok||failed){el(compact?'span':'p',label+'学習進捗を'+(failed?'保存':'表示')+'できません。ブラウザの保存設定をご確認ください。'+(!c.ok?' 未回答優先は利用できないため、通常ランダム出題になります。':''),'coverage-warning',box);if(!c.ok)return;}
+ if(!c.ok||failed){el(compact?'span':'p',label+'学習進捗を'+(failed?'保存':'表示')+'できません。ブラウザの保存設定や空き容量をご確認ください。'+(!c.ok?' 未回答優先は利用できないため、通常ランダム出題になります。':''),'coverage-warning',box);if(!c.ok)return;}
  const row=el('span',null,'coverage-row',box);el('span',label+'学習進捗',null,row);
  el('strong',c.count+' / '+c.total+'問',null,row);
  const bar=el('progress',null,'coverage-bar',box);bar.max=c.total;bar.value=c.count;bar.setAttribute('aria-label',label+'問題の回答済み数');
  if(!compact)el('p',c.remaining===0?'全問学習済み！ 次回は通常のランダム出題です。':'未回答 '+c.remaining+'問　｜　'+Math.floor(c.count/c.total*100)+'%','coverage-meta',box);
 }
-function appendDrawChoice(panel,type){
+function appendDrawChoice(panel,type,available=true){
  const field=el('fieldset',null,'coverage-choice',panel);el('legend','出題方法',null,field);
  for(const [value,label,desc] of [['priority','未回答問題を優先','全'+Engine.TYPES[type].pool+'問を効率よく学習'],['random','通常ランダム','本番に近いランダム出題']]){
-  const lab=el('label',null,'coverage-option',field),input=el('input',null,null,lab);input.type='radio';input.name='exam-draw';input.value=value;input.checked=state.drawMethod===value;
+  const lab=el('label',null,'coverage-option',field),input=el('input',null,null,lab);input.type='radio';input.name='exam-draw';input.value=value;input.checked=state.drawMethod===value;input.disabled=value==='priority'&&!available;
   input.addEventListener('change',()=>{if(input.checked)state.drawMethod=value;});
   const copy=el('span',null,null,lab);el('strong',label,null,copy);el('small',desc,null,copy);
  }
@@ -85,10 +85,12 @@ function open(type){state.type=type;state.drawMethod='priority';state.finished=t
  const panel=el('section',null,'panel setup',app);el('h1',cfg.label,null,panel);
  let desc=type==='honmen'?'本番形式の問題で学習します。':type==='karimen'?'仮免学科試験の本番形式で練習します。':type==='hazard_prediction'?'イラストごとに3問の○×問題を解きます。':'ランダムに問題を出題します。';
  el('p',desc,'lead',panel);
+ const storage=History?History.checkStorage():{ok:true};
+ if(History){const saved=History.read();History.appendStorageWarning(panel,storage);if(storage.ok&&!saved.ok)History.appendStorageWarning(panel,saved,'学習記録を読み込めません');}
  const stats=el('div',null,'setup-stats',panel);const max=type==='honmen'?100:type==='hazard_prediction'?50:50;let st=[['設問数',cfg.count+'問'],[cfg.minutes?'制限時間':'満点',cfg.minutes?cfg.minutes+'分':max+'点'],[cfg.pass===null?'場面数':'合格点',cfg.pass===null?'25場面':cfg.pass+(cfg.minutes?' / '+max:'')+'点']];for(const [l,v] of st){const s=el('div',null,'setup-stat',stats);el('small',l,null,s);el('strong',v,null,s);}
  if(type==='honmen')el('p','文章・標識標示90問 × 1点 ＋ 危険予測5場面 × 2点（各場面3問すべて正解で2点）＝100点満点。','',panel);
  if(type==='honmen'||type==='karimen'){
-  if(Coverage[type]){appendCoverage(panel,type);appendDrawChoice(panel,type);el('p','回答した'+examLabel(type)+'問題を正誤に関係なく記録します。'+(type==='honmen'?'分野別学習の共通問題も含み、':'')+'このブラウザ内に保存します。全問学習後は通常ランダムに切り替わります。','history-help',panel);el('p','以前の学習履歴からは確認できる誤答のみ引き継ぎます。過去の正解問題は記録されていないため対象外です。','history-help',panel);}
+  if(Coverage[type]){const available=storage.ok&&Coverage[type].read().ok;if(!available)state.drawMethod='random';appendCoverage(panel,type);appendDrawChoice(panel,type,available);if(!available)el('p','学習進捗を利用できないため、通常ランダム出題になります。','coverage-warning',panel);el('p','回答した'+examLabel(type)+'問題を正誤に関係なく記録します。'+(type==='honmen'?'分野別学習の共通問題も含み、':'')+'このブラウザ内に保存します。全問学習後は通常ランダムに切り替わります。','history-help',panel);el('p','以前の学習履歴からは確認できる誤答のみ引き継ぎます。過去の正解問題は記録されていないため対象外です。','history-help',panel);}
   else el('p',examLabel(type)+cfg.pool+'問の問題プールから、文章・標識標示'+(type==='honmen'?90:50)+'問を毎回ランダムに抽選します。','notice',panel);
  }else if(type==='recommended'){el('p','100問の問題プールから毎回50問を抽選します。','notice',panel);}
  else if(type==='signs_markings'){el('p',Engine.pool(data,type).filter(q=>q.enabled===true).length+'問の問題プールから毎回50問を抽選します。','notice',panel);}
@@ -98,7 +100,7 @@ function open(type){state.type=type;state.drawMethod='priority';state.finished=t
 function start(type,mode,subset=null){
  stopTimer();
  try{
-  const c=!subset&&state.drawMethod==='priority'&&Coverage[type]?Coverage[type].read():null;
+  const c=!subset&&state.drawMethod==='priority'&&Coverage[type]&&(!History||History.checkStorage().ok)?Coverage[type].read():null;
   state.round=subset||Engine.round(data,type,Math.random,c?.ok?c.seen:null);
  }catch(e){alert(e.message);return}
  historyRoundId=History?History.id():null;
