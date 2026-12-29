@@ -31,6 +31,45 @@ function id(){
  try{if(root.crypto?.randomUUID)return root.crypto.randomUUID();}catch(_){}
  return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);
 }
+// 本番の保存キーには触れず、現在のブラウザで実際に書き込めるか確認する。
+function storageFailure(e){
+ const name=e?.name;
+ const code=name==='QuotaExceededError'||name==='NS_ERROR_DOM_QUOTA_REACHED'?'quota':name==='SecurityError'||name==='NotAllowedError'?'blocked':name==='StorageVerificationError'?'verify':'unknown';
+ return {ok:false,code,error:String(e?.message||e)};
+}
+function writeVerified(storage,key,value){
+ storage.setItem(key,value);
+ if(storage.getItem(key)!==value){const e=Error('保存内容を確認できません。');e.name='StorageVerificationError';throw e;}
+}
+function checkStorage(getStorage=()=>root.localStorage){
+ let storage,key,attempted=false;
+ try{
+  storage=getStorage();
+  key='murakami-ds:storage-probe:'+id();
+  if(storage.getItem(key)!==null)throw Error('確認用キーが重複しています。');
+  attempted=true;
+  writeVerified(storage,key,'1');
+  storage.removeItem(key);
+  if(storage.getItem(key)!==null)throw Error('確認用データを削除できません。');
+  attempted=false;
+  return {ok:true};
+ }catch(e){
+  if(attempted){try{storage.removeItem(key);}catch(_){}}
+  return storageFailure(e);
+ }
+}
+function storageHelp(status){
+ if(status.code==='quota')return 'ブラウザの保存容量が不足しているか、書き込みが制限されています。通常モードで開き、保存設定や空き容量をご確認ください。';
+ if(status.code==='blocked')return 'ブラウザの保存設定が制限されています。SafariまたはGoogle Chromeの通常モードで開いてください。';
+ if(status.code==='verify')return '保存した内容を確認できません。SafariまたはGoogle Chromeの通常モードで開いてください。';
+ return 'ブラウザの保存設定をご確認ください。既存の記録は自動で削除しません。';
+}
+function appendStorageWarning(parent,status,title='学習記録を保存できません'){
+ if(status.ok)return;
+ const box=el('div',null,'storage-warning',parent);box.setAttribute('role','status');
+ el('strong',title,null,box);el('p',storageHelp(status),null,box);
+ el('p','問題の学習は引き続き可能です。',null,box);
+}
 function normalize(rec){
  if(!rec||typeof rec.id!=='string'||rec.id.length>100||!int(rec.date,0,8640000000000000)||!Object.prototype.hasOwnProperty.call(TYPES,rec.type)||!['test','study','retry'].includes(rec.mode)||!int(rec.max,1,105)||!int(rec.score,0,rec.max)||!int(rec.total,1,105)||!int(rec.answered,0,rec.total)||!int(rec.correct,0,rec.answered)||typeof rec.timedOut!=='boolean'||typeof rec.imageError!=='boolean'||!(rec.passLine===null||int(rec.passLine,1,rec.max))||!Array.isArray(rec.wrong)||rec.wrong.length!==rec.total-rec.correct)throw Error('学習記録の形式が不正です。');
  const seen=new Set();
@@ -48,15 +87,15 @@ function parse(text){
 function createStore(storageGetter){
  const get=typeof storageGetter==='function'?storageGetter:()=>storageGetter;
  return {
-  read(){try{return {ok:true,records:parse(get().getItem(KEY))};}catch(e){return {ok:false,records:[],error:String(e.message||e)}}},
+  read(){try{return {ok:true,records:parse(get().getItem(KEY))};}catch(e){return {...storageFailure(e),records:[]}}},
   save(record){
    try{
     const rec=normalize(record),storage=get(),items=parse(storage.getItem(KEY));
     if(items.some(r=>r.id===rec.id))return {ok:true,duplicate:true};
     const records=[rec,...items].sort((a,b)=>b.date-a.date).slice(0,LIMIT);
-    storage.setItem(KEY,JSON.stringify({version:VERSION,records}));
+    writeVerified(storage,KEY,JSON.stringify({version:VERSION,records}));
     return {ok:true,records};
-   }catch(e){return {ok:false,error:String(e.message||e)};}
+   }catch(e){return storageFailure(e);}
   },
   clear(){try{get().removeItem(KEY);return {ok:true};}catch(e){return {ok:false,error:String(e.message||e)}}}
  };
@@ -88,19 +127,24 @@ const dateFormat=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit'
 function formatDate(t){return dateFormat.format(new Date(t));}
 function el(tag,txt,cls,parent){const n=root.document.createElement(tag);if(cls)n.className=cls;if(txt!==null&&txt!==undefined)n.textContent=txt;if(parent)parent.append(n);return n;}
 function btn(txt,fn,cls,parent){const n=el('button',txt,cls,parent);n.type='button';n.addEventListener('click',fn);return n;}
-function appendHome(parent,onOpen){
+function appendHome(parent,onOpen,status=checkStorage()){
  const b=btn(null,onOpen,'history-home-card',parent);b.dataset.action='history';b.setAttribute('aria-label','マイ学習記録を開く');
  const mark=el('span',null,'history-icon',b);mark.setAttribute('aria-hidden','true');
  for(const x of [10,17,24]){const line=el('i',null,null,mark);line.style.height=x+'px';}
  const copy=el('span',null,'history-home-copy',b);el('strong','マイ学習記録',null,copy);
  const saved=store.read();let desc='受験履歴・合格状況を確認';
- if(!saved.ok)desc='このブラウザの保存状態を確認';
+ if(!saved.ok)desc='学習記録の読み込み状態を確認';
  else if(saved.records.length)desc='学習 '+saved.records.length+'回　｜　合格 '+summarize(saved.records).passes+'回';
- el('small',desc,null,copy);el('span','›','history-arrow',b).setAttribute('aria-hidden','true');
+ el('small',desc,null,copy);
+ const available=status.ok&&saved.ok;
+ el('small',available?'✓ 現在、保存可能':'⚠ 保存状態をご確認ください',available?'storage-ok':'storage-unavailable',copy);
+ el('span','›','history-arrow',b).setAttribute('aria-hidden','true');
+ if(!status.ok)appendStorageWarning(parent,status);
+ else if(!saved.ok)appendStorageWarning(parent,saved,'学習記録を読み込めません');
 }
 function showResult(parent,save,onOpen){
  const box=el('div',null,'history-result '+(save.ok?'':'history-save-warning'),parent);
- const msg=el('span',save.ok?'✓ 学習記録を保存しました':'学習記録を保存できませんでした。ブラウザの保存設定や空き容量をご確認ください。',null,box);msg.setAttribute('role','status');
+ const msg=el('span',save.ok?'✓ 学習記録を保存しました':'学習記録を保存できませんでした。'+storageHelp(save),null,box);msg.setAttribute('role','status');
  btn('マイ学習記録を見る ›',onOpen,'history-link',box);
 }
 function render(parent,{onHome,data,engine}){
@@ -108,10 +152,11 @@ function render(parent,{onHome,data,engine}){
  const header=el('div',null,'view-top',parent);btn('‹ 問題メニュー',onHome,'back-btn',header);el('span','学習記録','view-label',header);
  const title=el('div',null,'history-heading',parent);el('h1','マイ学習記録',null,title);el('p','自分の学習状況を振り返りましょう。',null,title);
  const result=store.read();
+ appendStorageWarning(parent,checkStorage());
  const container=el('div',null,'history-content',parent);
  function draw(){
   container.replaceChildren();
-  if(!result.ok){const p=el('section',null,'panel history-empty',container);el('h2','学習記録を読み込めません',null,p);el('p','ブラウザの設定・保存領域をご確認ください。既存のデータは自動で削除していません。',null,p);return;}
+  if(!result.ok){const p=el('section',null,'panel history-empty',container);el('h2','学習記録を読み込めません',null,p);el('p','保存設定や記録の形式をご確認ください。既存のデータは自動で削除していません。',null,p);return;}
   let records=result.records;
   if(selected){drawDetail(records.find(r=>r.id===selected));return;}
   const stats=summarize(records),summary=el('section',null,'panel history-summary',container);
@@ -149,7 +194,7 @@ function render(parent,{onHome,data,engine}){
   }
   container.append(fields);
   const note=el('section',null,'panel history-settings',container);el('h2','保存について',null,note);
-  el('p','このスマートフォン・ブラウザに直近'+LIMIT+'件を保存します。集計も保存されている記録が対象です。個人名や教習生番号の登録は不要です。学校側に学習履歴を送信する機能ではありません。ブラウザのデータ削除・機種変更等で履歴が失われることがあります。','history-help',note);
+  el('p','このスマートフォン・ブラウザに直近'+LIMIT+'件を保存します。集計も保存されている記録が対象です。個人名や教習生番号の登録は不要です。学校側に学習履歴を送信する機能ではありません。ブラウザのデータ削除・機種変更等で履歴が失われることがあります。通常モードで同じブラウザを使用してください。プライベート・シークレットモードや旧アプリでは記録が残らない場合があります。最新版は https://at21or7.github.io/ です。','history-help',note);
   if(records.length)btn('すべての学習記録を削除',()=>{if(!root.confirm('このブラウザに保存した学習記録'+records.length+'件をすべて削除しますか？削除すると復元できません。'))return;const c=store.clear();if(!c.ok){root.alert('削除できませんでした。');return;}result.records=[];page=0;draw();},'history-delete',note);
  }
  function drawDetail(r){
@@ -177,5 +222,5 @@ function render(parent,{onHome,data,engine}){
  }
  draw();
 }
-return {KEY,LIMIT,TYPES,read:()=>store.read(),createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,isCompatibleQuestionHash,id,appendHome,showResult,render};
+return {KEY,LIMIT,TYPES,checkStorage,storageHelp,appendStorageWarning,writeVerified,read:()=>store.read(),createStore,makeRecord,record,normalize,valid,eligible,passed,summarize,typeSummary,outcome,questionHash,isCompatibleQuestionHash,id,appendHome,showResult,render};
 });
