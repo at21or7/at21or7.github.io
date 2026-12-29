@@ -47,7 +47,8 @@ function makeFor(type,data,History,storageGetter=()=>root.localStorage){
     const storage=get(),raw=storage.getItem(key),records=parse(raw);
     if(raw!==null&&records[q.id]===hash)return {ok:true};
     records[q.id]=hash;
-    storage.setItem(key,JSON.stringify({version:VERSION,records}));
+    const value=JSON.stringify({version:VERSION,records});storage.setItem(key,value);
+    if(storage.getItem(key)!==value)throw Error(label+'学習進捗の保存内容を確認できません。');
     return {ok:true};
    }catch(e){return failure(e);}
   }

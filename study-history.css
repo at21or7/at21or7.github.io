@@ -37,3 +37,11 @@
  .history-field-top{font-size:14px}.history-entry-left strong{font-size:14px}.history-entry-left small{font-size:11px}.history-entry-right strong{font-size:14px}.history-entry{gap:7px}.history-badge{font-size:10px}.history-filters select{font-size:16px}
  .history-detail-score strong{font-size:27px}
 }
+
+/* 保存可否は端末内で判定し、異常時のみ警告を表示する。 */
+.history-home-copy .storage-ok{color:#176b42;font-weight:650}
+.history-home-copy .storage-unavailable{color:#805411;font-weight:650}
+.storage-warning{background:#fff5e2;color:#805411;border:1px solid #f0d4a4;border-radius:10px;padding:10px 12px;margin:0 0 16px;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.storage-warning strong{display:block;font-size:14px}
+.storage-warning p{margin:4px 0 0}
+.history-home-card:has(+.storage-warning){margin-bottom:8px}
