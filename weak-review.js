@@ -32,6 +32,7 @@ function note(d,q,value,hash,date){
  else if(e&&e.streak<TARGET){e.streak++;e.last=date;}
 }
 function createStore(getStorage,hash,compatible=(q,savedHash)=>hash(q)===savedHash){
+ function save(storage,d){const value=JSON.stringify(d);storage.setItem(KEY,value);if(storage.getItem(KEY)!==value)throw Error('苦手問題の保存内容を確認できません。');}
  function readOrSeed(map,history){
   const storage=getStorage(),existing=parse(storage.getItem(KEY));
   if(existing!==null){
@@ -54,7 +55,7 @@ function createStore(getStorage,hash,compatible=(q,savedHash)=>hash(q)===savedHa
    }
   }
   d.processed=(history?.records||[]).slice(0,500).map(r=>r.id);
-  storage.setItem(KEY,JSON.stringify(d));return {storage,d};
+  save(storage,d);return {storage,d};
  }
  function view(d,map){
   const entries=Object.entries(d.entries).filter(([id,e])=>map.has(id)&&hash(map.get(id))===e.hash);
@@ -78,10 +79,10 @@ function createStore(getStorage,hash,compatible=(q,savedHash)=>hash(q)===savedHa
     d.processed=[id,...d.processed].slice(0,500);
     // 古い教材と一致しない記録を整理する。
     for(const [key,e] of Object.entries(d.entries))if(!map.has(key)||hash(map.get(key))!==e.hash)delete d.entries[key];
-    storage.setItem(KEY,JSON.stringify(d));return view(d,map);
+    save(storage,d);return view(d,map);
    }catch(e){return failure(e);}
   },
-  reset(){try{getStorage().setItem(KEY,JSON.stringify(blank()));return {ok:true};}catch(e){return failure(e);}}
+  reset(){try{save(getStorage(),blank());return {ok:true};}catch(e){return failure(e);}}
  };
 }
 function pick(map,active,limit=MAX){
